@@ -32,10 +32,10 @@ Route::middleware('auth')->group(function () {
 
 // ============ PENGAJUAN (user) — Reno (RS) ============
 Route::middleware('auth')->group(function () {
-    // Route::get('/beranda', [BookingController::class, 'home'])->name('home');
-    // Route::get('/pengajuan/buat', [BookingController::class, 'create'])->name('bookings.create');
-    // Route::post('/pengajuan', [BookingController::class, 'store'])->name('bookings.store');
-    // Route::get('/pengajuan', [BookingController::class, 'index'])->name('bookings.index');
+    Route::get('/beranda', [BookingController::class, 'home'])->name('home');
+    Route::get('/pengajuan/buat', [BookingController::class, 'create'])->name('bookings.create');
+    Route::post('/pengajuan', [BookingController::class, 'store'])->name('bookings.store');
+    Route::get('/pengajuan', [BookingController::class, 'index'])->name('bookings.index');
 });
 
 // ============ ADMIN ============

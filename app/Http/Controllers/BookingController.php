@@ -54,8 +54,17 @@ class BookingController extends Controller
     {
         $today = now('Asia/Jakarta')->toDateString();
 
+        // 'nama' bukan kolom database (accessor di model Room, contoh "F 3.1"),
+        // jadi diambil lewat $room->nama setelah data dimuat.
         $rooms = Room::orderBy('gedung')->orderBy('lantai')->orderBy('ruangan')
-            ->get(['id', 'nama', 'gedung', 'lantai', 'ruangan', 'kapasitas']);
+            ->get(['id', 'gedung', 'lantai', 'ruangan', 'kapasitas'])
+            ->map(fn (Room $r) => [
+                'id' => $r->id,
+                'nama' => $r->nama,
+                'gedung' => $r->gedung,
+                'lantai' => (int) $r->lantai,
+                'kapasitas' => (int) $r->kapasitas,
+            ]);
 
         // Slot yang sudah disetujui: [room_id => [tanggal => [sesi, ...]]]
         $taken = [];
