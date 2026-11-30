@@ -21,8 +21,8 @@
             </div>
             <span class="hero-divider" aria-hidden="true"></span>
             <div class="hero-stat">
-                <span class="hero-stat-value">4 sesi</span>
-                <span class="hero-stat-label"><span class="d-none d-lg-inline">setiap hari</span><span class="d-lg-none">per hari</span></span>
+                <span class="hero-stat-value">11 sesi</span>
+                <span class="hero-stat-label"><span class="d-none d-lg-inline">per jam, 07.00–18.00</span><span class="d-lg-none">per hari</span></span>
             </div>
             <span class="hero-divider" aria-hidden="true"></span>
             <div class="hero-stat">
@@ -39,7 +39,7 @@
 <section class="pr-container steps-section" id="cara-kerja">
     <div class="steps-head">
         <span class="t-overline text-accent">Cara kerja</span>
-        <h2 class="t-h1">Tiga langkah, tanpa surat bolak-balik.</h2>
+        <h2 class="t-h1">Tiga langkah, semua dari satu tempat.</h2>
     </div>
     <div class="steps">
         <div class="step">
@@ -47,7 +47,7 @@
             <div class="step-body">
                 <h3 class="t-h2">Pilih ruang &amp; sesi</h3>
                 <p class="t-body">
-                    <span class="d-none d-lg-inline">Pilih gedung, lantai, dan ruangan, lalu sesi yang masih kosong pada tanggal kegiatan.</span>
+                    <span class="d-none d-lg-inline">Pilih gedung, lantai, dan ruangan, lalu satu atau beberapa sesi yang masih kosong pada tanggal kegiatan.</span>
                     <span class="d-lg-none">Pilih gedung, lantai, ruangan, lalu sesi yang masih kosong.</span>
                 </p>
             </div>
@@ -57,8 +57,8 @@
             <div class="step-body">
                 <h3 class="t-h2">Ajukan kegiatan</h3>
                 <p class="t-body">
-                    <span class="d-none d-lg-inline">Isi keperluan singkat. Sesi yang sudah disetujui untuk orang lain tidak bisa dipilih.</span>
-                    <span class="d-lg-none">Isi keperluan singkat lalu kirim pengajuan.</span>
+                    <span class="d-none d-lg-inline">Isi keperluan singkat dan unggah surat permohonan yang sudah ditandatangani. Templat surat tersedia di formulir.</span>
+                    <span class="d-lg-none">Isi keperluan, unggah surat, lalu kirim.</span>
                 </p>
             </div>
         </div>
