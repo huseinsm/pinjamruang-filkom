@@ -18,11 +18,12 @@
 
     .sched-card { padding: 8px 0 12px; overflow-x: auto; }
     /* 11 sesi per jam: kolom ringkas, kolom ruangan menempel saat tabel digeser horizontal */
-    .sched-table { min-width: calc(220px + var(--n, 11) * 106px); }
-    .sched-row { display: grid; grid-template-columns: 200px repeat(var(--n, 11), minmax(96px, 1fr)); gap: 10px; align-items: center; padding: 10px 20px 10px 0; border-bottom: 1px solid var(--pr-border); }
+    .sched-table { min-width: calc(228px + var(--n, 11) * 106px); }
+    .sched-row { display: grid; grid-template-columns: 200px repeat(var(--n, 11), minmax(96px, 1fr)); gap: 10px; column-gap: 10px; align-items: center; padding: 10px 20px 10px 0; border-bottom: 1px solid var(--pr-border); }
     /* Kolom ruangan menempel di kiri: latar menutup sampai tepi kartu dan celah kolom agar sesi tidak tembus */
     .sched-row > :first-child { position: sticky; left: 0; z-index: 2; background: var(--pr-surface); align-self: stretch; display: flex; flex-direction: column; justify-content: center;
-        margin-block: -10px; padding: 10px 8px 10px 20px; box-shadow: 10px 0 0 var(--pr-surface), 11px 0 0 var(--pr-border); }
+        margin-block: -10px; padding: 10px 12px 10px 20px; border-right: 1px solid var(--pr-border); }
+    .sched-row > :nth-child(2) { margin-left: 8px; }
     .sched-row:last-child { border-bottom: 0; }
     .sched-head { padding: 12px 0; }
     .sched-head .sched-sesi { font-size: 14px; line-height: 20px; font-weight: 600; }
@@ -51,7 +52,8 @@
         .sched-table { min-width: 0; }
         .sched-head { display: none; }
         .sched-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 16px 0; }
-        .sched-row > :first-child { grid-column: 1 / -1; position: static; margin: 0; padding: 0 0 4px; box-shadow: none; }
+        .sched-row > :first-child { grid-column: 1 / -1; position: static; margin: 0; padding: 0 0 4px; border-right: 0; }
+        .sched-row > :nth-child(2) { margin-left: 0; }
         .sched-room-code { font-size: 15px; line-height: 22px; }
         .slot { flex-direction: column; justify-content: center; gap: 2px; height: auto; min-height: 56px; padding: 8px 4px; white-space: normal; text-align: center; }
         .slot-sesi { display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--pr-text); }
