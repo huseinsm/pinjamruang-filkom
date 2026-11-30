@@ -43,4 +43,12 @@ class Booking extends Model
     {
         return $this->nama_peminjam ?? $this->user->name;
     }
+
+    // Inisial untuk avatar, contoh "Alya Putri" -> "AP" (seperti partials.avatar & Figma)
+    public function getInisialPemohonAttribute(): string
+    {
+        $kata = preg_split('/\s+/', trim($this->nama_pemohon)) ?: [];
+
+        return strtoupper(collect($kata)->take(2)->map(fn ($k) => mb_substr($k, 0, 1))->implode(''));
+    }
 }

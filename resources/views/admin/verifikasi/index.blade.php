@@ -10,6 +10,7 @@
     .pr-tabs a.active .count{background:var(--pr-primary-soft);color:var(--pr-primary);}
     .pr-table thead th{background:var(--pr-subtle);color:var(--pr-muted);font-size:11px;line-height:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:10px 16px;border:0;}
     .pr-table tbody td{padding:14px 16px;border-color:var(--pr-border);vertical-align:middle;font-size:13px;line-height:20px;}
+    .pr-table tbody td:nth-child(2),.pr-table tbody td:nth-child(3){white-space:nowrap;}
     .pr-table tbody tr:last-child td{border-bottom:0;}
     .status-option{position:relative;display:flex;flex-direction:column;gap:2px;border:1px solid var(--pr-border-strong);border-radius:12px;padding:14px 40px 14px 16px;cursor:pointer;background:#fff;height:100%;}
     .status-option input{position:absolute;top:14px;right:14px;margin:0;}
@@ -73,7 +74,7 @@
                     <tr>
                         <td>
                             <div class="d-flex align-items-center gap-2">
-                                <div class="avatar">{{ strtoupper(substr($b->nama_pemohon, 0, 1)) }}</div>
+                                <div class="avatar">{{ $b->inisial_pemohon }}</div>
                                 <div>
                                     <div class="t-label">{{ $b->nama_pemohon }}</div>
                                     @if ($b->is_manual)
