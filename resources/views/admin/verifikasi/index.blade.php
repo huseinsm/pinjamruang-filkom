@@ -31,7 +31,7 @@
     .detail-aksi{display:none;}
     @media (max-width:575.98px){ .detail-list{grid-template-columns:1fr;gap:4px;} .detail-list dd{margin-bottom:10px;} }
     .pr-table{table-layout:auto;width:100%;}
-    .pr-table .pemohon-email{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .pr-table .pemohon-email{overflow-wrap:anywhere;}
     .pr-table .col-keperluan{min-width:140px;max-width:240px;}
     #modalManual .modal-body .row{--bs-gutter-x:1.25rem;--bs-gutter-y:1.25rem;}
     #modalManual .field{margin-bottom:4px;}
