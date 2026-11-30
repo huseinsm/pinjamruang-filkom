@@ -10,6 +10,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -264,6 +265,40 @@ class VerificationController extends Controller
     }
 
     // Semua baris booking dalam satu pengajuan (grup sama), atau baris itu sendiri
+    // Hapus satu pengajuan (semua sesi dalam grupnya) secara permanen
+    public function destroy(Booking $booking)
+    {
+        $nama = $booking->nama_pemohon;
+        $this->hapus($this->satuPengajuan($booking));
+
+        return back()->with('success', "Pengajuan atas nama {$nama} berhasil dihapus.");
+    }
+
+    // Hapus semua pengajuan dengan status disetujui atau ditolak
+    public function destroyStatus(string $status)
+    {
+        $rows = Booking::where('status', $this->mapStatus($status))->get();
+        $jumlah = $this->kelompokkan($rows)->count();
+        $this->hapus($rows);
+
+        return redirect()->route('admin.verifications.index', ['status' => $status])
+            ->with('success', "{$jumlah} pengajuan {$status} berhasil dihapus.");
+    }
+
+    // Hapus baris booking beserta file surat yang tidak dipakai pengajuan lain
+    private function hapus(Collection $rows): void
+    {
+        $surat = $rows->pluck('surat_path')->filter()->unique();
+
+        DB::transaction(fn () => Booking::whereIn('id', $rows->pluck('id'))->delete());
+
+        foreach ($surat as $path) {
+            if (! Booking::where('surat_path', $path)->exists()) {
+                Storage::disk('local')->delete($path);
+            }
+        }
+    }
+
     private function satuPengajuan(Booking $booking): Collection
     {
         return $booking->grup

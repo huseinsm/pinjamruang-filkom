@@ -51,4 +51,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/verifikasi/manual', [VerificationController::class, 'storeManual'])->name('verifications.manual');
     Route::get('/verifikasi/slot-terpakai', [VerificationController::class, 'usedSessions'])->name('verifications.used');
     Route::patch('/verifikasi/{booking}', [VerificationController::class, 'update'])->name('verifications.update');
+    Route::delete('/verifikasi/status/{status}', [VerificationController::class, 'destroyStatus'])
+        ->whereIn('status', ['disetujui', 'ditolak'])->name('verifications.destroyStatus');
+    Route::delete('/verifikasi/{booking}', [VerificationController::class, 'destroy'])->name('verifications.destroy');
 });
