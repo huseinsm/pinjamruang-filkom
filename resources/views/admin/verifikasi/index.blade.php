@@ -15,9 +15,16 @@
     .status-option{position:relative;display:flex;flex-direction:column;gap:2px;border:1px solid var(--pr-border-strong);border-radius:12px;padding:14px 40px 14px 16px;cursor:pointer;background:#fff;height:100%;}
     .status-option input{position:absolute;top:14px;right:14px;margin:0;}
     .status-option:has(input:checked){border-color:var(--pr-primary);box-shadow:0 0 0 1px var(--pr-primary);background:var(--pr-primary-soft);}
-    .pill-manual{display:inline-flex;align-items:center;font-size:11px;line-height:16px;font-weight:600;background:#EFEEEA;color:var(--pr-muted);border-radius:999px;padding:1px 7px;}
+    .pill-manual{display:inline-flex;align-items:center;font-size:11px;line-height:16px;font-weight:600;background:#EFEEEA;color:var(--pr-muted);border-radius:999px;padding:1px 7px;white-space:nowrap;}
     .link-surat{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:600;color:var(--pr-primary);text-decoration:none;}
     .link-surat:hover{text-decoration:underline;}
+    .btn-catat{padding:10px 22px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;}
+    .pr-table{table-layout:auto;width:100%;}
+    .pr-table .pemohon-email{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .pr-table .col-keperluan{min-width:140px;max-width:240px;}
+    @media (max-width:1399.98px){ .pr-table .avatar{display:none;} .pr-table tbody td,.pr-table thead th{padding-left:10px;padding-right:10px;} }
+    #modalManual .modal-body .row{--bs-gutter-x:1.25rem;--bs-gutter-y:1.25rem;}
+    #modalManual .field{margin-bottom:4px;}
     .pill-bentrok{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:16px;font-weight:600;background:var(--pr-primary-soft);color:var(--pr-primary);border-radius:999px;padding:2px 8px;}
     .btn-tolak{background:var(--pr-rejected-bg);color:var(--pr-rejected-fg);border:0;font-weight:600;}
     .btn-tolak:hover{background:var(--pr-rejected-bg);color:var(--pr-rejected-fg);filter:brightness(.96);}
@@ -43,7 +50,7 @@
         <h1 class="t-h1">Verifikasi Pengajuan</h1>
         <p class="t-body">Terima atau tolak pengajuan, atau catat peminjaman yang disetujui di luar website.</p>
     </div>
-    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalManual">+ Catat Peminjaman Manual</button>
+    <button type="button" class="btn btn-primary btn-catat" data-bs-toggle="modal" data-bs-target="#modalManual"><i class="bi bi-plus-lg"></i> Catat Peminjaman Manual</button>
 </div>
 
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
@@ -83,7 +90,7 @@
                                             <span class="t-small text-muted-pr">{{ $b->kontak_peminjam ?: '—' }}</span>
                                         </div>
                                     @else
-                                        <div class="t-small text-muted-pr">{{ $b->user->email }}</div>
+                                        <div class="t-small text-muted-pr pemohon-email" title="{{ $b->user->email }}">{{ $b->user->email }}</div>
                                     @endif
                                 </div>
                             </div>
@@ -94,14 +101,13 @@
                         </td>
                         <td>
                             <div class="t-label">{{ $hariIndo[$b->tanggal->format('D')] }}, {{ $b->tanggal->format('j') }} {{ $bulanIndo[$b->tanggal->month] }} {{ $b->tanggal->format('Y') }}</div>
-                            <div class="t-small text-muted-pr">Sesi {{ $b->sesi }} · {{ $b->jam_sesi }}</div>
+                            <div class="t-small text-muted-pr">{{ $b->label_sesi }}</div>
                         </td>
-                        <td style="min-width:150px;">
+                        <td class="col-keperluan">
                             {{ $b->keperluan }}
                             <div class="mt-1">@include('admin.verifikasi._surat', ['booking' => $b])</div>
-                            @php $diSlot = $slotPending[$b->room_id.'|'.$b->tanggal->toDateString().'|'.$b->sesi] ?? 0; @endphp
-                            @if ($b->status === 'pending' && $diSlot > 1)
-                                <div class="mt-1"><span class="pill-bentrok"><i class="bi bi-people"></i> {{ $diSlot }} pengajuan di slot ini</span></div>
+                            @if ($b->status === 'pending' && $b->bentrok > 1)
+                                <div class="mt-1"><span class="pill-bentrok"><i class="bi bi-people"></i> {{ $b->bentrok }} pengajuan di slot ini</span></div>
                             @endif
                         </td>
                         @if ($antrean)
@@ -128,7 +134,7 @@
                                 data-url="{{ route('admin.verifications.update', $b) }}"
                                 data-status="{{ $b->status }}"
                                 data-surat="{{ $b->surat_path ? url('/pengajuan/'.$b->id.'/surat') : '' }}"
-                                data-ringkasan="{{ $b->nama_pemohon }} · {{ $b->room->kode }} · {{ $hariIndo[$b->tanggal->format('D')] }}, {{ $b->tanggal->format('j') }} {{ $bulanIndo[$b->tanggal->month] }} {{ $b->tanggal->format('Y') }} · Sesi {{ $b->sesi }}">
+                                data-ringkasan="{{ $b->nama_pemohon }} · {{ $b->room->kode }} · {{ $hariIndo[$b->tanggal->format('D')] }}, {{ $b->tanggal->format('j') }} {{ $bulanIndo[$b->tanggal->month] }} {{ $b->tanggal->format('Y') }} · {{ $b->label_sesi }}">
                                 Ubah
                             </button>
                         </td>
@@ -163,7 +169,7 @@
         <form method="POST" id="formStatus" class="modal-content" style="border:0;border-radius:16px;">
             @csrf
             @method('PATCH')
-            <div class="modal-header border-0 pb-0">
+            <div class="modal-header border-0 px-4 pt-4 pb-0">
                 <div>
                     <h5 class="t-h3">Ubah Status Pengajuan</h5>
                     <p class="t-small text-muted-pr mb-0" id="modalRingkasan"></p>
@@ -171,7 +177,7 @@
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
-            <div class="modal-body pt-3">
+            <div class="modal-body px-4 pt-3 pb-4">
                 <p class="t-small mb-2">Status saat ini: <span class="badge-status" id="modalStatusSaatIni"></span></p>
                 <p class="t-label mb-2">Status baru</p>
                 <div class="row g-2 mb-3">
@@ -195,7 +201,7 @@
                     <span>Mengubah ke Disetujui hanya bisa jika slot belum dipakai pengajuan lain yang disetujui. Pengajuan lain yang masih menunggu di slot itu otomatis ditolak.</span>
                 </div>
             </div>
-            <div class="modal-footer border-0 pt-0">
+            <div class="modal-footer border-0 px-4 pt-0 pb-4 gap-2">
                 <button type="button" class="btn btn-secondary-pr btn-sm" data-bs-dismiss="modal">Batal</button>
                 <button type="submit" class="btn btn-primary btn-sm">Simpan Perubahan</button>
             </div>
@@ -209,14 +215,14 @@
         <form method="POST" action="{{ route('admin.verifications.manual') }}" class="modal-content" style="border:0;border-radius:16px;">
             @csrf
             <input type="hidden" name="form" value="manual">
-            <div class="modal-header border-0 pb-0">
+            <div class="modal-header border-0 px-4 pt-4 pb-0">
                 <div>
                     <h5 class="t-h3">Catat Peminjaman Manual</h5>
                     <p class="t-small text-muted-pr mb-0">Tandai slot terpakai untuk peminjaman yang disetujui di luar website.</p>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
-            <div class="modal-body pt-3">
+            <div class="modal-body px-4 pt-3 pb-4">
                 <div class="row g-3">
                     <div class="col-md-4 field">
                         <label class="field-label" for="mGedung">Gedung</label>
@@ -234,7 +240,7 @@
                         @error('ruangan')<div class="field-error">{{ $message }}</div>@enderror
                     </div>
                 </div>
-                <div class="field-hint mt-1 mb-3" id="mPreview">Ruangan tidak ditemukan</div>
+                <div class="field-hint mt-1 mb-3" id="mPreview">Pilih gedung dan lantai, lalu isi nomor ruangan.</div>
 
                 <div class="field mb-3">
                     <label class="field-label" for="mTanggal">Tanggal</label>
@@ -247,7 +253,7 @@
                     @foreach (config('sesi') as $nomor => $jam)
                         <div class="col-6 col-md-3">
                             <label class="status-option sesi-option">
-                                <input class="form-check-input" type="radio" name="sesi" value="{{ $nomor }}" {{ (string) old('sesi') === (string) $nomor ? 'checked' : '' }} required>
+                                <input class="form-check-input" type="checkbox" name="sesi[]" value="{{ $nomor }}" {{ in_array((string) $nomor, array_map('strval', (array) old('sesi', [])), true) ? 'checked' : '' }}>
                                 <span class="t-label">Sesi {{ $nomor }}</span>
                                 <span class="t-small text-muted-pr">{{ $jam['mulai'] }}–{{ $jam['selesai'] }}</span>
                                 <span class="sesi-terpakai t-small">Terpakai</span>
@@ -255,7 +261,9 @@
                         </div>
                     @endforeach
                 </div>
+                <div class="field-hint mb-2">Bisa memilih beberapa sesi sekaligus.</div>
                 @error('sesi')<div class="field-error mb-2">{{ $message }}</div>@enderror
+                @error('sesi.*')<div class="field-error mb-2">{{ $message }}</div>@enderror
 
                 <div class="row g-3 mt-1">
                     <div class="col-md-6 field">
@@ -281,7 +289,7 @@
                     <span>Peminjaman ini langsung berstatus Disetujui dan slot tampil Terpakai di Jadwal Ruangan. Pengajuan lain yang masih menunggu di slot yang sama otomatis ditolak.</span>
                 </div>
             </div>
-            <div class="modal-footer border-0 pt-0">
+            <div class="modal-footer border-0 px-4 pt-0 pb-4 gap-2">
                 <button type="button" class="btn btn-secondary-pr btn-sm" data-bs-dismiss="modal">Batal</button>
                 <button type="submit" class="btn btn-primary btn-sm">Simpan &amp; Tandai Terpakai</button>
             </div>
@@ -324,11 +332,13 @@
         }
         function pratinjau() {
             const r = ROOMS.find(r => r.gedung === gedung.value && Number(r.lantai) === Number(lantai.value) && Number(r.ruangan) === Number(ruangan.value));
-            preview.textContent = r ? `${r.gedung} ${r.lantai}.${r.ruangan} · ${r.kapasitas} orang` : 'Ruangan tidak ditemukan';
-            preview.style.color = r ? '' : 'var(--pr-rejected-fg)';
+            const lengkap = gedung.value && lantai.value && ruangan.value;
+            preview.textContent = r ? `${r.gedung} ${r.lantai}.${r.ruangan} · ${r.kapasitas} orang`
+                : (lengkap ? 'Ruangan tidak ditemukan' : 'Pilih gedung dan lantai, lalu isi nomor ruangan.');
+            preview.style.color = (!r && lengkap) ? 'var(--pr-rejected-fg)' : '';
         }
         async function cekTerpakai() {
-            document.querySelectorAll('#modalManual input[name="sesi"]').forEach(r => {
+            document.querySelectorAll('#modalManual input[name="sesi[]"]').forEach(r => {
                 r.disabled = false;
                 r.closest('.status-option').classList.remove('terpakai');
             });
@@ -338,7 +348,7 @@
                 const res = await fetch(`${USED_URL}?${params}`, { headers: { 'Accept': 'application/json' } });
                 const data = await res.json();
                 (data.terpakai || []).forEach(n => {
-                    const r = document.querySelector(`#modalManual input[name="sesi"][value="${n}"]`);
+                    const r = document.querySelector(`#modalManual input[name="sesi[]"][value="${n}"]`);
                     if (r) { r.disabled = true; r.checked = false; r.closest('.status-option').classList.add('terpakai'); }
                 });
             } catch (e) { /* jaringan gagal: biarkan semua sesi aktif */ }

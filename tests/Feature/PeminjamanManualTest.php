@@ -32,7 +32,7 @@ class PeminjamanManualTest extends TestCase
             'lantai'          => $room->lantai,
             'ruangan'         => $room->ruangan,
             'tanggal'         => now()->addDay()->format('Y-m-d'),
-            'sesi'            => 2,
+            'sesi'            => [2],
             'nama_peminjam'   => 'Himpunan Mahasiswa TI',
             'kontak_peminjam' => '081234567890',
             'keperluan'       => 'Rapat kerja himpunan',
@@ -134,5 +134,30 @@ class PeminjamanManualTest extends TestCase
             ->getJson(route('admin.verifications.used', ['gedung' => 'G', 'lantai' => 1, 'ruangan' => 2, 'tanggal' => $tgl]))
             ->assertOk()
             ->assertJson(['ditemukan' => true, 'nama' => 'G 1.2', 'kapasitas' => 40, 'terpakai' => [2, 3]]);
+    }
+
+    public function test_admin_bisa_mencatat_beberapa_sesi_sekaligus(): void
+    {
+        $admin = $this->admin();
+        $room  = $this->room();
+
+        $this->actingAs($admin)
+            ->post(route('admin.verifications.manual'), $this->payload($room, ['sesi' => [1, 2, 3]]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame([1, 2, 3], Booking::orderBy('sesi')->pluck('sesi')->map(fn ($n) => (int) $n)->all());
+        $this->assertSame(['approved'], Booking::pluck('status')->unique()->values()->all());
+    }
+
+    public function test_halaman_verifikasi_tampil_tanpa_error(): void
+    {
+        $admin = $this->admin();
+        $room  = $this->room();
+        Booking::create(['user_id' => User::factory()->create()->id, 'room_id' => $room->id, 'tanggal' => now()->addDay()->format('Y-m-d'), 'sesi' => 2, 'keperluan' => 'Rapat', 'status' => 'pending']);
+
+        foreach (['menunggu', 'disetujui', 'ditolak', 'semua'] as $tab) {
+            $this->actingAs($admin)->get(route('admin.verifications.index', ['status' => $tab]))->assertOk();
+        }
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->assertSee('Rapat');
     }
 }
