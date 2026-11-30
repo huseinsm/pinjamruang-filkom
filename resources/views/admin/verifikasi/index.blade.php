@@ -29,6 +29,8 @@
     .detail-list dt{font-weight:500;color:var(--pr-muted);}
     .detail-list dd{margin:0;min-width:0;word-break:break-word;}
     .detail-aksi{display:none;}
+    .aksi-baris{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:nowrap;}
+    .aksi-baris form{margin:0;}
     @media (max-width:575.98px){ .detail-list{grid-template-columns:1fr;gap:4px;} .detail-list dd{margin-bottom:10px;} }
     .pr-table{table-layout:auto;width:100%;}
     .pr-table .pemohon-email{overflow-wrap:anywhere;}
@@ -86,7 +88,7 @@
                     <th>Pemohon</th>
                     <th>Ruangan</th>
                     @if ($tampilStatus)<th>Status</th>@endif
-                    <th class="text-end">Detail</th>
+                    <th class="text-end">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -117,12 +119,34 @@
                             <td><span class="badge-status badge-{{ $b->status }}">{{ $labelStatus[$b->status] }}</span></td>
                         @endif
                         <td class="text-end">
-                            @if ($b->status === 'pending' && $b->bentrok > 1)
-                                <span class="pill-bentrok me-2" title="{{ $b->bentrok }} pengajuan di slot ini"><i class="bi bi-people"></i> {{ $b->bentrok }}</span>
-                            @endif
-                            <button type="button" class="btn btn-secondary-pr btn-sm" data-detail="detail-{{ $b->id }}">
-                                <i class="bi bi-eye"></i> Detail
-                            </button>
+                            <div class="aksi-baris">
+                                @if ($b->status === 'pending' && $b->bentrok > 1)
+                                    <span class="pill-bentrok" title="{{ $b->bentrok }} pengajuan di slot ini"><i class="bi bi-people"></i> {{ $b->bentrok }}</span>
+                                @endif
+                                <button type="button" class="btn btn-secondary-pr btn-sm" data-detail="detail-{{ $b->id }}">
+                                    <i class="bi bi-eye"></i> Detail
+                                </button>
+                                @if ($antrean)
+                                    <form method="POST" action="{{ route('admin.verifications.update', $b) }}">
+                                        @csrf @method('PATCH')
+                                        <input type="hidden" name="status" value="rejected">
+                                        <button type="submit" class="btn btn-sm btn-tolak">Tolak</button>
+                                    </form>
+                                    <form method="POST" action="{{ route('admin.verifications.update', $b) }}">
+                                        @csrf @method('PATCH')
+                                        <input type="hidden" name="status" value="approved">
+                                        <button type="submit" class="btn btn-sm btn-terima">Terima</button>
+                                    </form>
+                                @elseif (! $tampilStatus)
+                                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalStatus"
+                                        data-url="{{ route('admin.verifications.update', $b) }}"
+                                        data-status="{{ $b->status }}"
+                                        data-surat="{{ $b->surat_path ? url('/pengajuan/'.$b->id.'/surat') : '' }}"
+                                        data-ringkasan="{{ $b->nama_pemohon }} · {{ $b->room->kode }} · {{ $tglLabel }} · {{ $b->label_sesi }}">
+                                        Ubah
+                                    </button>
+                                @endif
+                            </div>
 
                             {{-- Isi modal detail untuk baris ini --}}
                             <template id="detail-{{ $b->id }}">
