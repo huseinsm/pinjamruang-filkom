@@ -18,11 +18,21 @@
     .pill-manual{display:inline-flex;align-items:center;font-size:11px;line-height:16px;font-weight:600;background:#EFEEEA;color:var(--pr-muted);border-radius:999px;padding:1px 7px;white-space:nowrap;}
     .link-surat{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:600;color:var(--pr-primary);text-decoration:none;}
     .link-surat:hover{text-decoration:underline;}
-    .btn-catat{padding:10px 22px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;}
+    .tabel-verifikasi thead th{padding:12px 20px;}
+    .tabel-verifikasi tbody td{padding:16px 20px;}
+    .tabel-verifikasi .avatar{display:inline-flex !important;}
+    .min-w-0{min-width:0;}
+    .cari-verifikasi{position:relative;width:100%;max-width:260px;}
+    .cari-verifikasi .bi{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--pr-faint);pointer-events:none;}
+    .cari-verifikasi .form-control{height:36px;font-size:13px;line-height:20px;border-radius:8px;padding-left:34px;}
+    .detail-list{display:grid;grid-template-columns:110px 1fr;gap:14px 16px;margin:0;font-size:13px;line-height:20px;}
+    .detail-list dt{font-weight:500;color:var(--pr-muted);}
+    .detail-list dd{margin:0;min-width:0;word-break:break-word;}
+    .detail-aksi{display:none;}
+    @media (max-width:575.98px){ .detail-list{grid-template-columns:1fr;gap:4px;} .detail-list dd{margin-bottom:10px;} }
     .pr-table{table-layout:auto;width:100%;}
     .pr-table .pemohon-email{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
     .pr-table .col-keperluan{min-width:140px;max-width:240px;}
-    @media (max-width:1399.98px){ .pr-table .avatar{display:none;} .pr-table tbody td,.pr-table thead th{padding-left:10px;padding-right:10px;} }
     #modalManual .modal-body .row{--bs-gutter-x:1.25rem;--bs-gutter-y:1.25rem;}
     #modalManual .field{margin-bottom:4px;}
     .pill-bentrok{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:16px;font-weight:600;background:var(--pr-primary-soft);color:var(--pr-primary);border-radius:999px;padding:2px 8px;}
@@ -50,45 +60,49 @@
         <h1 class="t-h1">Verifikasi Pengajuan</h1>
         <p class="t-body">Terima atau tolak pengajuan, atau catat peminjaman yang disetujui di luar website.</p>
     </div>
-    <button type="button" class="btn btn-primary btn-catat" data-bs-toggle="modal" data-bs-target="#modalManual"><i class="bi bi-plus-lg"></i> Catat Peminjaman Manual</button>
+    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalManual"><i class="bi bi-plus-lg"></i> Catat Peminjaman Manual</button>
 </div>
 
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
     <nav class="pr-tabs" aria-label="Tab status">
         <a href="{{ $urlTab('menunggu') }}"  class="{{ $tab === 'menunggu'  ? 'active' : '' }}">Menunggu <span class="count">{{ $counts['menunggu'] }}</span></a>
         <a href="{{ $urlTab('disetujui') }}" class="{{ $tab === 'disetujui' ? 'active' : '' }}">Disetujui <span class="count">{{ $counts['disetujui'] }}</span></a>
         <a href="{{ $urlTab('ditolak') }}"   class="{{ $tab === 'ditolak'   ? 'active' : '' }}">Ditolak <span class="count">{{ $counts['ditolak'] }}</span></a>
         <a href="{{ $urlTab('semua') }}"     class="{{ $tab === 'semua'     ? 'active' : '' }}">Semua <span class="count">{{ $counts['semua'] }}</span></a>
     </nav>
-    <form method="GET" style="width:100%;max-width:280px;">
+    <form method="GET" class="cari-verifikasi" role="search">
         <input type="hidden" name="status" value="{{ $tab }}">
-        <input type="search" name="q" value="{{ $search }}" class="form-control" placeholder="Cari pemohon atau ruangan">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search" name="q" value="{{ $search }}" class="form-control" placeholder="Cari pemohon atau ruangan" aria-label="Cari pemohon atau ruangan">
     </form>
 </div>
 
+@php $tampilStatus = $tab === 'semua'; @endphp
 <div class="pr-card">
     <div class="table-responsive">
-        <table class="table mb-0 pr-table">
+        <table class="table mb-0 pr-table tabel-verifikasi">
             <thead>
-                @if ($antrean)
-                    <tr><th>Pemohon</th><th>Ruangan</th><th>Jadwal</th><th>Keperluan</th><th>Diajukan</th><th class="text-end">Aksi</th></tr>
-                @else
-                    <tr><th>Pemohon</th><th>Ruangan</th><th>Jadwal</th><th>Keperluan</th><th>Diproses</th><th>Status</th><th></th></tr>
-                @endif
+                <tr>
+                    <th>Pemohon</th>
+                    <th>Ruangan</th>
+                    @if ($tampilStatus)<th>Status</th>@endif
+                    <th class="text-end">Detail</th>
+                </tr>
             </thead>
             <tbody>
                 @forelse ($bookings as $b)
+                    @php
+                        $tglLabel = $hariIndo[$b->tanggal->format('D')].', '.$b->tanggal->format('j').' '.$bulanIndo[$b->tanggal->month].' '.$b->tanggal->format('Y');
+                        $waktu = $antrean ? $b->created_at : $b->updated_at;
+                    @endphp
                     <tr>
                         <td>
-                            <div class="d-flex align-items-center gap-2">
+                            <div class="d-flex align-items-center gap-3">
                                 <div class="avatar">{{ $b->inisial_pemohon }}</div>
-                                <div>
+                                <div class="min-w-0">
                                     <div class="t-label">{{ $b->nama_pemohon }}</div>
                                     @if ($b->is_manual)
-                                        <div class="d-flex align-items-center gap-2">
-                                            <span class="pill-manual">Dicatat admin</span>
-                                            <span class="t-small text-muted-pr">{{ $b->kontak_peminjam ?: '—' }}</span>
-                                        </div>
+                                        <span class="pill-manual">Dicatat admin</span>
                                     @else
                                         <div class="t-small text-muted-pr pemohon-email" title="{{ $b->user->email }}">{{ $b->user->email }}</div>
                                     @endif
@@ -99,52 +113,101 @@
                             <div class="t-label">{{ $b->room->kode }}</div>
                             <div class="t-small text-muted-pr">Gedung {{ $b->room->gedung }} · Lt {{ $b->room->lantai }}</div>
                         </td>
-                        <td>
-                            <div class="t-label">{{ $hariIndo[$b->tanggal->format('D')] }}, {{ $b->tanggal->format('j') }} {{ $bulanIndo[$b->tanggal->month] }} {{ $b->tanggal->format('Y') }}</div>
-                            <div class="t-small text-muted-pr">{{ $b->label_sesi }}</div>
-                        </td>
-                        <td class="col-keperluan">
-                            {{ $b->keperluan }}
-                            <div class="mt-1">@include('admin.verifikasi._surat', ['booking' => $b])</div>
-                            @if ($b->status === 'pending' && $b->bentrok > 1)
-                                <div class="mt-1"><span class="pill-bentrok"><i class="bi bi-people"></i> {{ $b->bentrok }} pengajuan di slot ini</span></div>
-                            @endif
-                        </td>
-                        @if ($antrean)
-                        <td class="t-small text-muted-pr">{{ $b->created_at->format('j') }} {{ $bulanIndo[$b->created_at->month] }}</td>
-                        <td class="text-end">
-                            <div class="d-inline-flex gap-2">
-                                <form method="POST" action="{{ route('admin.verifications.update', $b) }}">
-                                    @csrf @method('PATCH')
-                                    <input type="hidden" name="status" value="rejected">
-                                    <button type="submit" class="btn btn-sm btn-tolak">Tolak</button>
-                                </form>
-                                <form method="POST" action="{{ route('admin.verifications.update', $b) }}">
-                                    @csrf @method('PATCH')
-                                    <input type="hidden" name="status" value="approved">
-                                    <button type="submit" class="btn btn-sm btn-terima">Terima</button>
-                                </form>
-                            </div>
-                        </td>
-                        @else
-                        <td class="t-small text-muted-pr">{{ $b->updated_at->format('j') }} {{ $bulanIndo[$b->updated_at->month] }}</td>
-                        <td><span class="badge-status badge-{{ $b->status }}">{{ $labelStatus[$b->status] }}</span></td>
-                        <td class="text-end">
-                            <button type="button" class="btn btn-secondary-pr btn-sm" data-bs-toggle="modal" data-bs-target="#modalStatus"
-                                data-url="{{ route('admin.verifications.update', $b) }}"
-                                data-status="{{ $b->status }}"
-                                data-surat="{{ $b->surat_path ? url('/pengajuan/'.$b->id.'/surat') : '' }}"
-                                data-ringkasan="{{ $b->nama_pemohon }} · {{ $b->room->kode }} · {{ $hariIndo[$b->tanggal->format('D')] }}, {{ $b->tanggal->format('j') }} {{ $bulanIndo[$b->tanggal->month] }} {{ $b->tanggal->format('Y') }} · {{ $b->label_sesi }}">
-                                Ubah
-                            </button>
-                        </td>
+                        @if ($tampilStatus)
+                            <td><span class="badge-status badge-{{ $b->status }}">{{ $labelStatus[$b->status] }}</span></td>
                         @endif
+                        <td class="text-end">
+                            @if ($b->status === 'pending' && $b->bentrok > 1)
+                                <span class="pill-bentrok me-2" title="{{ $b->bentrok }} pengajuan di slot ini"><i class="bi bi-people"></i> {{ $b->bentrok }}</span>
+                            @endif
+                            <button type="button" class="btn btn-secondary-pr btn-sm" data-detail="detail-{{ $b->id }}">
+                                <i class="bi bi-eye"></i> Detail
+                            </button>
+
+                            {{-- Isi modal detail untuk baris ini --}}
+                            <template id="detail-{{ $b->id }}">
+                                <dl class="detail-list">
+                                    <dt>Pemohon</dt>
+                                    <dd>
+                                        <div class="t-label">{{ $b->nama_pemohon }}</div>
+                                        @if ($b->is_manual)
+                                            <div class="d-flex align-items-center gap-2 mt-1"><span class="pill-manual">Dicatat admin</span><span class="t-small text-muted-pr">{{ $b->kontak_peminjam ?: '—' }}</span></div>
+                                        @else
+                                            <div class="t-small text-muted-pr">{{ $b->user->email }}</div>
+                                        @endif
+                                    </dd>
+                                    <dt>Ruangan</dt>
+                                    <dd>
+                                        <div class="t-label">{{ $b->room->kode }}</div>
+                                        <div class="t-small text-muted-pr">Gedung {{ $b->room->gedung }} · Lantai {{ $b->room->lantai }} · {{ $b->room->kapasitas }} orang</div>
+                                    </dd>
+                                    <dt>Jadwal</dt>
+                                    <dd>
+                                        <div class="t-label">{{ $tglLabel }}</div>
+                                        <div class="t-small text-muted-pr">{{ $b->label_sesi }}</div>
+                                        @if ($b->status === 'pending' && $b->bentrok > 1)
+                                            <div class="mt-1"><span class="pill-bentrok"><i class="bi bi-people"></i> {{ $b->bentrok }} pengajuan di slot ini</span></div>
+                                        @endif
+                                    </dd>
+                                    <dt>Keperluan</dt>
+                                    <dd>
+                                        <div>{{ $b->keperluan }}</div>
+                                        <div class="mt-1">@include('admin.verifikasi._surat', ['booking' => $b])</div>
+                                    </dd>
+                                    <dt>{{ $antrean ? 'Diajukan' : 'Diproses' }}</dt>
+                                    <dd>{{ $waktu->format('j') }} {{ $bulanIndo[$waktu->month] }} {{ $waktu->format('Y') }}, {{ $waktu->format('H.i') }}</dd>
+                                    @unless ($antrean)
+                                        <dt>Status</dt>
+                                        <dd><span class="badge-status badge-{{ $b->status }}">{{ $labelStatus[$b->status] }}</span></dd>
+                                    @endunless
+                                </dl>
+                                <div class="detail-aksi">
+                                    @if ($antrean)
+                                        <form method="POST" action="{{ route('admin.verifications.update', $b) }}">
+                                            @csrf @method('PATCH')
+                                            <input type="hidden" name="status" value="rejected">
+                                            <button type="submit" class="btn btn-sm btn-tolak">Tolak</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('admin.verifications.update', $b) }}">
+                                            @csrf @method('PATCH')
+                                            <input type="hidden" name="status" value="approved">
+                                            <button type="submit" class="btn btn-sm btn-terima">Terima</button>
+                                        </form>
+                                    @else
+                                        <button type="button" class="btn btn-primary btn-sm" data-ubah
+                                            data-url="{{ route('admin.verifications.update', $b) }}"
+                                            data-status="{{ $b->status }}"
+                                            data-surat="{{ $b->surat_path ? url('/pengajuan/'.$b->id.'/surat') : '' }}"
+                                            data-ringkasan="{{ $b->nama_pemohon }} · {{ $b->room->kode }} · {{ $tglLabel }} · {{ $b->label_sesi }}">
+                                            Ubah Status
+                                        </button>
+                                    @endif
+                                </div>
+                            </template>
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="{{ $antrean ? 6 : 7 }}" class="text-center py-5 text-muted-pr">Tidak ada pengajuan pada tab ini.</td></tr>
+                    <tr><td colspan="{{ $tampilStatus ? 4 : 3 }}" class="text-center py-5 text-muted-pr">Tidak ada pengajuan pada tab ini.</td></tr>
                 @endforelse
             </tbody>
         </table>
+    </div>
+</div>
+
+{{-- Modal Detail Pengajuan (isi diambil dari template baris yang dipilih) --}}
+<div class="modal fade" id="modalDetail" tabindex="-1" aria-labelledby="modalDetailJudul" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border:0;border-radius:16px;">
+            <div class="modal-header border-0 px-4 pt-4 pb-0">
+                <h5 class="t-h3 mb-0" id="modalDetailJudul">Detail Pengajuan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body px-4 pt-3 pb-2" id="modalDetailIsi"></div>
+            <div class="modal-footer border-0 px-4 pt-2 pb-4 gap-2">
+                <button type="button" class="btn btn-secondary-pr btn-sm" data-bs-dismiss="modal">Tutup</button>
+                <div class="d-flex gap-2" id="modalDetailAksi"></div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -154,7 +217,7 @@
         @if ($antrean)
             Jika satu pengajuan diterima, pengajuan lain di slot yang sama otomatis ditolak.
         @else
-            Status pengajuan yang sudah diverifikasi masih bisa diubah lewat tombol Ubah.
+            Status pengajuan yang sudah diverifikasi masih bisa diubah lewat Detail lalu Ubah Status.
         @endif
     </p>
     <p class="t-small text-faint d-flex align-items-center gap-2 mb-0">
@@ -300,6 +363,24 @@
 
 @push('scripts')
 <script>
+    const modalDetail = document.getElementById('modalDetail');
+    document.querySelectorAll('[data-detail]').forEach(btn => btn.addEventListener('click', () => {
+        const tpl = document.getElementById(btn.dataset.detail).content.cloneNode(true);
+        const aksi = tpl.querySelector('.detail-aksi');
+        document.getElementById('modalDetailAksi').replaceChildren(...aksi.childNodes);
+        aksi.remove();
+        document.getElementById('modalDetailIsi').replaceChildren(tpl);
+        bootstrap.Modal.getOrCreateInstance(modalDetail).show();
+    }));
+    document.getElementById('modalDetailAksi').addEventListener('click', (e) => {
+        const ubah = e.target.closest('[data-ubah]');
+        if (!ubah) return;
+        modalDetail.addEventListener('hidden.bs.modal', () => {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalStatus')).show(ubah);
+        }, { once: true });
+        bootstrap.Modal.getInstance(modalDetail).hide();
+    });
+
     document.getElementById('modalStatus').addEventListener('show.bs.modal', (event) => {
         const btn   = event.relatedTarget;
         const map   = { pending: ['Menunggu', 'badge-pending'], approved: ['Disetujui', 'badge-approved'], rejected: ['Ditolak', 'badge-rejected'] };
