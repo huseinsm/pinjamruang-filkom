@@ -6,11 +6,35 @@ use App\Models\Booking;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PengajuanTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('local');
+    }
+
+    private function surat(string $nama = 'surat-peminjaman.pdf', int $kb = 120, string $mime = 'application/pdf'): UploadedFile
+    {
+        return UploadedFile::fake()->create($nama, $kb, $mime);
+    }
+
+    // Data untuk Booking::create langsung (tanpa file)
+    private function data(Room $room, array $ubah = []): array
+    {
+        return array_merge([
+            'room_id' => $room->id,
+            'tanggal' => now('Asia/Jakarta')->addDay()->toDateString(),
+            'sesi' => 2,
+            'keperluan' => 'Rapat koordinasi panitia',
+        ], $ubah);
+    }
 
     private function makeUser(string $role = 'user', string $email = 'alya@student.ub.ac.id'): User
     {
@@ -33,6 +57,7 @@ class PengajuanTest extends TestCase
             'tanggal' => now('Asia/Jakarta')->addDay()->toDateString(),
             'sesi' => 2,
             'keperluan' => 'Rapat koordinasi panitia',
+            'surat' => $this->surat(),
         ], $ubah);
     }
 
@@ -100,7 +125,7 @@ class PengajuanTest extends TestCase
         $user = $this->makeUser();
         $lain = $this->makeUser('user', 'nadia@student.ub.ac.id');
         $room = $this->room();
-        Booking::create($this->payload($room, ['user_id' => $lain->id, 'status' => 'approved']));
+        Booking::create($this->data($room, ['user_id' => $lain->id, 'status' => 'approved']));
 
         $this->actingAs($user)->post('/pengajuan', $this->payload($room))->assertSessionHasErrors('sesi');
     }
@@ -133,11 +158,69 @@ class PengajuanTest extends TestCase
         $user = $this->makeUser();
         $lain = $this->makeUser('user', 'nadia@student.ub.ac.id');
         $room = $this->room();
-        Booking::create($this->payload($room, ['user_id' => $user->id, 'keperluan' => 'Kegiatan milik Alya', 'status' => 'pending']));
-        Booking::create($this->payload($room, ['user_id' => $lain->id, 'keperluan' => 'Kegiatan milik Nadia', 'status' => 'pending']));
+        Booking::create($this->data($room, ['user_id' => $user->id, 'keperluan' => 'Kegiatan milik Alya', 'status' => 'pending']));
+        Booking::create($this->data($room, ['user_id' => $lain->id, 'keperluan' => 'Kegiatan milik Nadia', 'status' => 'pending']));
 
         $this->actingAs($user)->get('/pengajuan')
             ->assertSee('Kegiatan milik Alya')
             ->assertDontSee('Kegiatan milik Nadia');
+    }
+
+    public function test_surat_wajib_dan_format_dibatasi(): void
+    {
+        $user = $this->makeUser();
+        $room = $this->room();
+
+        $this->actingAs($user)->post('/pengajuan', $this->payload($room, ['surat' => null]))->assertSessionHasErrors('surat');
+        $this->actingAs($user)->post('/pengajuan', $this->payload($room, ['surat' => $this->surat('surat.jpg', 50, 'image/jpeg')]))->assertSessionHasErrors('surat');
+        $this->actingAs($user)->post('/pengajuan', $this->payload($room, ['surat' => $this->surat('besar.pdf', 3000)]))->assertSessionHasErrors('surat');
+        $this->assertDatabaseCount('bookings', 0);
+    }
+
+    public function test_surat_tersimpan_privat_dengan_nama_asli(): void
+    {
+        $user = $this->makeUser();
+        $room = $this->room();
+
+        $this->actingAs($user)->post('/pengajuan', $this->payload($room, [
+            'surat' => $this->surat('Surat Peminjaman HMIF.docx', 80, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
+        ]))->assertSessionHasNoErrors();
+
+        $booking = Booking::first();
+        $this->assertSame('Surat Peminjaman HMIF.docx', $booking->surat_nama);
+        $this->assertStringStartsWith('surat/', $booking->surat_path);
+        Storage::disk('local')->assertExists($booking->surat_path);
+    }
+
+    public function test_surat_hanya_bisa_dibuka_pemilik_dan_admin(): void
+    {
+        $user = $this->makeUser();
+        $lain = $this->makeUser('user', 'nadia@student.ub.ac.id');
+        $admin = $this->makeUser('admin', 'admin@filkom.ub.ac.id');
+        $room = $this->room();
+
+        $this->actingAs($user)->post('/pengajuan', $this->payload($room))->assertSessionHasNoErrors();
+        $booking = Booking::first();
+
+        $this->actingAs($user)->get("/pengajuan/{$booking->id}/surat")->assertOk();
+        $this->actingAs($admin)->get("/pengajuan/{$booking->id}/surat")->assertOk();
+        $this->actingAs($lain)->get("/pengajuan/{$booking->id}/surat")->assertForbidden();
+    }
+
+    public function test_surat_butuh_login(): void
+    {
+        $user = $this->makeUser();
+        $booking = Booking::create($this->data($this->room(), ['user_id' => $user->id, 'status' => 'pending']));
+
+        $this->get("/pengajuan/{$booking->id}/surat")->assertRedirect(route('login'));
+    }
+
+    public function test_templat_surat_tersedia_untuk_diunduh(): void
+    {
+        $this->assertFileExists(public_path('templates/contoh-templat-surat-peminjaman-ruangan.docx'));
+
+        $this->actingAs($this->makeUser())->get('/pengajuan/buat')
+            ->assertSee('templates/contoh-templat-surat-peminjaman-ruangan.docx', false)
+            ->assertSee('enctype="multipart/form-data"', false);
     }
 }

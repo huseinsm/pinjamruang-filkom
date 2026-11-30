@@ -7,12 +7,17 @@ use App\Models\Room;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\View\View;
 
 // Beranda user, Ajukan, Pengajuan Saya — Reno (RS)
 class BookingController extends Controller
 {
     private const STATUSES = ['pending', 'approved', 'rejected'];
+
+    private const SURAT_MAX_KB = 2048; // 2 MB
 
     // Beranda User: pengajuan terbaru + jadwal berikutnya yang sudah disetujui
     public function home(): View|RedirectResponse
@@ -118,6 +123,8 @@ class BookingController extends Controller
             'tanggal' => ['required', 'date', 'after_or_equal:'.$today],
             'sesi' => ['required', 'integer', 'in:'.implode(',', array_keys(config('sesi')))],
             'keperluan' => ['required', 'string', 'max:255'],
+            // Surat permohonan (templat: public/templates/contoh-templat-surat-peminjaman-ruangan.docx)
+            'surat' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:'.self::SURAT_MAX_KB],
         ], [
             'room_id.required' => 'Pilih ruangan terlebih dahulu.',
             'room_id.exists' => 'Ruangan yang dipilih tidak ditemukan.',
@@ -128,6 +135,11 @@ class BookingController extends Controller
             'sesi.in' => 'Sesi yang dipilih tidak valid.',
             'keperluan.required' => 'Keperluan kegiatan wajib diisi.',
             'keperluan.max' => 'Keperluan maksimal 255 karakter.',
+            'surat.required' => 'Unggah surat permohonan peminjaman.',
+            'surat.file' => 'Surat gagal diunggah, coba lagi.',
+            'surat.uploaded' => 'Surat gagal diunggah, coba lagi.',
+            'surat.mimes' => 'Surat harus berformat PDF, DOC, atau DOCX.',
+            'surat.max' => 'Ukuran surat maksimal 2 MB.',
         ]);
 
         // Sesi hari ini yang jamnya sudah lewat tidak bisa diajukan (di Jadwal tampil "Lewat")
@@ -166,7 +178,7 @@ class BookingController extends Controller
                 ->withErrors(['sesi' => 'Sesi ini sudah disetujui untuk kegiatan lain. Pilih sesi atau ruangan lain.']);
         }
 
-        Booking::create([
+        $booking = new Booking([
             'user_id' => auth()->id(),
             'room_id' => $data['room_id'],
             'tanggal' => $data['tanggal'],
@@ -174,6 +186,12 @@ class BookingController extends Controller
             'keperluan' => $data['keperluan'],
             'status' => 'pending',
         ]);
+
+        // Simpan di disk privat dengan nama acak; nama asli hanya untuk ditampilkan/diunduh
+        $file = $request->file('surat');
+        $booking->surat_path = $file->store('surat', 'local');
+        $booking->surat_nama = Str::limit($file->getClientOriginalName(), 200, '');
+        $booking->save();
 
         return redirect()->route('bookings.index')
             ->with('success', 'Pengajuan berhasil dikirim dan menunggu persetujuan admin.');
@@ -215,6 +233,22 @@ class BookingController extends Controller
                 'rejected' => (int) ($counts['rejected'] ?? 0),
             ],
         ]);
+    }
+
+    // Buka surat permohonan: hanya pemilik pengajuan dan admin.
+    // PDF tampil langsung di browser, DOC/DOCX diunduh.
+    public function surat(Booking $booking): StreamedResponse
+    {
+        $user = auth()->user();
+        abort_unless($user->isAdmin() || $booking->user_id === $user->id, 403);
+        abort_unless($booking->surat_path && Storage::disk('local')->exists($booking->surat_path), 404);
+
+        $nama = $booking->surat_nama ?: basename($booking->surat_path);
+        $disk = Storage::disk('local');
+
+        return str_ends_with(strtolower($booking->surat_path), '.pdf')
+            ? $disk->response($booking->surat_path, $nama)
+            : $disk->download($booking->surat_path, $nama);
     }
 
     // Halaman pengajuan khusus pengguna. Admin diarahkan ke panelnya

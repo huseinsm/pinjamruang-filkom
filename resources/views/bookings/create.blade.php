@@ -20,7 +20,16 @@
     .btn-check:checked + .sesi-chip .ket { color: var(--pr-primary); }
     .btn-check:focus-visible + .sesi-chip { outline: 2px solid var(--pr-primary); outline-offset: 2px; }
     .btn-check:disabled + .sesi-chip { background: var(--pr-subtle); border-color: var(--pr-border); cursor: not-allowed; opacity: 1; }
-    .btn-check:disabled + .sesi-chip .ket, .btn-check:disabled + .sesi-chip .jam, .btn-check:disabled + .sesi-chip .t-label { color: var(--pr-faint); }
+    .surat-templat { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--pr-border); border-radius: 12px; background: var(--pr-subtle); }
+    .surat-ikon { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--pr-primary-soft); color: var(--pr-primary); display: inline-flex; align-items: center; justify-content: center; font-size: 20px; }
+    .surat-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 24px 16px; border: 1.5px dashed var(--pr-border-strong); border-radius: 12px; background: var(--pr-surface); cursor: pointer; text-align: center; margin: 0; }
+    .surat-drop:hover, .surat-drop.drag { border-color: var(--pr-primary); background: var(--pr-primary-soft); }
+    .surat-drop.terisi { border-style: solid; border-color: var(--pr-primary); background: var(--pr-primary-soft); }
+    .surat-drop.is-invalid { border-color: var(--pr-rejected-fg); }
+    .surat-drop-ikon { font-size: 24px; color: var(--pr-primary); }
+    #surat:focus-visible + .field-error, .surat-drop:focus-within { outline: 2px solid var(--pr-primary); outline-offset: 2px; }
+    @media (max-width: 575.98px) { .surat-templat { flex-wrap: wrap; } .surat-templat .btn { width: 100%; justify-content: center; } }
+    .btn-check:disabled + .sesi-chip .ket,.btn-check:disabled + .sesi-chip .jam, .btn-check:disabled + .sesi-chip .t-label { color: var(--pr-faint); }
 </style>
 @endpush
 
@@ -38,11 +47,11 @@
     <div class="page-head">
         <div>
             <h1 class="t-h1">Ajukan Peminjaman</h1>
-            <p>Pilih ruangan dan sesi, lalu tulis keperluanmu. Pengajuan akan ditinjau admin.</p>
+            <p>Pilih ruangan dan sesi, tulis keperluanmu, lalu unggah surat permohonan. Pengajuan akan ditinjau admin.</p>
         </div>
     </div>
 
-    <form method="POST" action="{{ route('bookings.store') }}" id="formAjukan" class="pr-card p-4 p-md-5" novalidate>
+    <form method="POST" action="{{ route('bookings.store') }}" id="formAjukan" class="pr-card p-4 p-md-5" enctype="multipart/form-data" novalidate>
         @csrf
         <input type="hidden" name="room_id" id="room_id" value="{{ $awalRoom }}">
 
@@ -125,6 +134,42 @@
                       class="form-control @error('keperluan') is-invalid @enderror"
                       placeholder="Contoh: Rapat koordinasi panitia Dies Natalis HMIF bersama 25 anggota">{{ old('keperluan') }}</textarea>
             @error('keperluan') <div class="field-error">{{ $message }}</div> @enderror
+        </div>
+
+        <hr class="ajukan-divider">
+
+        {{-- 4. Surat Pengajuan --}}
+        <div class="ajukan-section">
+            <span class="ajukan-step">4</span>
+            <div>
+                <h2 class="t-h3 mb-0">Surat Pengajuan</h2>
+                <p class="t-small text-muted-pr mb-0">Unggah surat permohonan peminjaman ruangan yang sudah ditandatangani.</p>
+            </div>
+        </div>
+
+        <div class="surat-templat mb-3">
+            <span class="surat-ikon"><i class="bi bi-file-earmark-word"></i></span>
+            <div class="flex-grow-1">
+                <div class="t-label">Contoh templat surat peminjaman ruangan</div>
+                <div class="t-small text-muted-pr">Format .docx. Lengkapi isinya, minta tanda tangan penanggung jawab, lalu unggah.</div>
+            </div>
+            <a href="{{ asset('templates/contoh-templat-surat-peminjaman-ruangan.docx') }}" class="btn btn-secondary-pr btn-sm text-nowrap" download>
+                <i class="bi bi-download"></i> Unduh Templat
+            </a>
+        </div>
+
+        <div class="field mb-4">
+            <label for="surat" class="field-label">File surat</label>
+            <label for="surat" class="surat-drop @error('surat') is-invalid @enderror" id="suratDrop">
+                <i class="bi bi-cloud-arrow-up surat-drop-ikon"></i>
+                <span class="t-label" id="suratNama">Pilih file atau seret ke sini</span>
+                <span class="t-small text-faint" id="suratInfo">PDF, DOC, atau DOCX · maks. 2 MB</span>
+            </label>
+            <input type="file" id="surat" name="surat" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="visually-hidden">
+            @error('surat') <div class="field-error">{{ $message }}</div> @enderror
+            @if ($errors->any() && ! $errors->has('surat'))
+                <div class="field-hint">Pilih ulang file surat sebelum mengirim, karena file tidak ikut tersimpan saat ada isian yang perlu diperbaiki.</div>
+            @endif
         </div>
 
         <div class="pr-alert mb-4" style="background: var(--pr-primary-soft); color: var(--pr-primary);">
@@ -211,6 +256,28 @@
         nomor.addEventListener('input', resolveRoom);
         tanggal.addEventListener('change', refreshSesi);
         chips.forEach(c => c.addEventListener('change', refreshSesi));
+
+        // Unggah surat: tampilkan nama file terpilih, dukung seret-lepas, cek ukuran & format di sisi klien
+        const surat = document.getElementById('surat');
+        const drop = document.getElementById('suratDrop');
+        const suratNama = document.getElementById('suratNama');
+        const suratInfo = document.getElementById('suratInfo');
+        const MAX = 2 * 1024 * 1024;
+        function tampilSurat() {
+            const f = surat.files[0];
+            drop.classList.toggle('terisi', !!f);
+            if (!f) { suratNama.textContent = 'Pilih file atau seret ke sini'; suratInfo.textContent = 'PDF, DOC, atau DOCX · maks. 2 MB'; suratInfo.style.color = ''; return; }
+            const okFormat = /\.(pdf|docx?)$/i.test(f.name);
+            suratNama.textContent = f.name;
+            suratInfo.textContent = !okFormat ? 'Format harus PDF, DOC, atau DOCX'
+                : f.size > MAX ? 'Ukuran file melebihi 2 MB'
+                : Math.max(1, Math.round(f.size / 1024)) + ' KB · klik untuk mengganti';
+            suratInfo.style.color = (!okFormat || f.size > MAX) ? 'var(--pr-rejected-fg)' : '';
+        }
+        surat.addEventListener('change', tampilSurat);
+        ['dragenter', 'dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('drag'); }));
+        ['dragleave', 'drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('drag'); }));
+        drop.addEventListener('drop', ev => { if (ev.dataTransfer.files.length) { surat.files = ev.dataTransfer.files; tampilSurat(); } });
 
         // Isi awal: dari old() saat validasi gagal, atau dari tautan Jadwal Ruangan
         const current = awalRoom ? rooms.find(r => String(r.id) === String(awalRoom)) : null;

@@ -61,6 +61,7 @@
                             <th class="fw-semibold">Tanggal</th>
                             <th class="fw-semibold">Sesi</th>
                             <th class="fw-semibold">Keperluan</th>
+                            <th class="fw-semibold">Surat</th>
                             <th class="fw-semibold">Diajukan</th>
                             <th class="fw-semibold pe-3">Status</th>
                         </tr>
@@ -75,6 +76,7 @@
                                 <td>{{ $b->tanggal->translatedFormat('D, j M Y') }}</td>
                                 <td class="text-nowrap">Sesi {{ $b->sesi }} · {{ $b->jam_sesi }}</td>
                                 <td class="small">{{ $b->keperluan }}</td>
+                                <td class="small">@include('bookings._surat', ['booking' => $b])</td>
                                 <td class="small text-muted-pr">{{ $b->created_at->translatedFormat('j M Y') }}</td>
                                 <td class="pe-3">@include('bookings._status', ['status' => $b->status])</td>
                             </tr>
@@ -95,6 +97,7 @@
                         </div>
                         <div class="small text-muted-pr mb-2">{{ $b->tanggal->translatedFormat('D, j M Y') }} · Sesi {{ $b->sesi }}</div>
                         <div class="small">{{ $b->keperluan }}</div>
+                        <div class="small mt-1">@include('bookings._surat', ['booking' => $b])</div>
                         <hr class="my-2">
                         <div class="small text-muted-pr">Diajukan {{ $b->created_at->translatedFormat('j M Y') }}</div>
                     </div>
