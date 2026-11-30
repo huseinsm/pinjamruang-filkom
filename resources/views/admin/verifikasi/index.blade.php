@@ -15,6 +15,11 @@
     .status-option input{position:absolute;top:14px;right:14px;margin:0;}
     .status-option:has(input:checked){border-color:var(--pr-primary);box-shadow:0 0 0 1px var(--pr-primary);background:var(--pr-primary-soft);}
     .pill-manual{display:inline-flex;align-items:center;font-size:11px;line-height:16px;font-weight:600;background:#EFEEEA;color:var(--pr-muted);border-radius:999px;padding:1px 7px;}
+    .pill-bentrok{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:16px;font-weight:600;background:var(--pr-primary-soft);color:var(--pr-primary);border-radius:999px;padding:2px 8px;}
+    .btn-tolak{background:var(--pr-rejected-bg);color:var(--pr-rejected-fg);border:0;font-weight:600;}
+    .btn-tolak:hover{background:var(--pr-rejected-bg);color:var(--pr-rejected-fg);filter:brightness(.96);}
+    .btn-terima{background:var(--pr-approved-fg);color:#fff;border:0;font-weight:600;}
+    .btn-terima:hover{background:var(--pr-approved-fg);color:#fff;filter:brightness(.92);}
     .sesi-option.terpakai{opacity:.55;background:var(--pr-subtle);cursor:not-allowed;}
     .sesi-terpakai{display:none;color:var(--pr-rejected-fg);font-weight:600;}
     .sesi-option.terpakai .sesi-terpakai{display:inline;}
@@ -26,6 +31,7 @@
     $hariIndo  = ['Mon'=>'Sen','Tue'=>'Sel','Wed'=>'Rab','Thu'=>'Kam','Fri'=>'Jum','Sat'=>'Sab','Sun'=>'Min'];
     $bulanIndo = [1=>'Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
     $labelStatus = ['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'];
+    $antrean = $tab === 'menunggu'; // tab Menunggu: aksi Tolak/Terima langsung (Figma)
     $urlTab = fn (string $t) => url('/admin/verifikasi?status=' . $t . ($search !== '' ? '&q=' . urlencode($search) : ''));
 @endphp
 
@@ -54,7 +60,11 @@
     <div class="table-responsive">
         <table class="table mb-0 pr-table">
             <thead>
-                <tr><th>Pemohon</th><th>Ruangan</th><th>Jadwal</th><th>Keperluan</th><th>Diproses</th><th>Status</th><th></th></tr>
+                @if ($antrean)
+                    <tr><th>Pemohon</th><th>Ruangan</th><th>Jadwal</th><th>Keperluan</th><th>Diajukan</th><th class="text-end">Aksi</th></tr>
+                @else
+                    <tr><th>Pemohon</th><th>Ruangan</th><th>Jadwal</th><th>Keperluan</th><th>Diproses</th><th>Status</th><th></th></tr>
+                @endif
             </thead>
             <tbody>
                 @forelse ($bookings as $b)
@@ -83,7 +93,30 @@
                             <div class="t-label">{{ $hariIndo[$b->tanggal->format('D')] }}, {{ $b->tanggal->format('j') }} {{ $bulanIndo[$b->tanggal->month] }} {{ $b->tanggal->format('Y') }}</div>
                             <div class="t-small text-muted-pr">Sesi {{ $b->sesi }} · {{ $b->jam_sesi }}</div>
                         </td>
-                        <td style="min-width:180px;">{{ $b->keperluan }}</td>
+                        <td style="min-width:180px;">
+                            {{ $b->keperluan }}
+                            @php $diSlot = $slotPending[$b->room_id.'|'.$b->tanggal->toDateString().'|'.$b->sesi] ?? 0; @endphp
+                            @if ($b->status === 'pending' && $diSlot > 1)
+                                <div class="mt-1"><span class="pill-bentrok"><i class="bi bi-people"></i> {{ $diSlot }} pengajuan di slot ini</span></div>
+                            @endif
+                        </td>
+                        @if ($antrean)
+                        <td class="t-small text-muted-pr">{{ $b->created_at->format('j') }} {{ $bulanIndo[$b->created_at->month] }}</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <form method="POST" action="{{ route('admin.verifications.update', $b) }}">
+                                    @csrf @method('PATCH')
+                                    <input type="hidden" name="status" value="rejected">
+                                    <button type="submit" class="btn btn-sm btn-tolak">Tolak</button>
+                                </form>
+                                <form method="POST" action="{{ route('admin.verifications.update', $b) }}">
+                                    @csrf @method('PATCH')
+                                    <input type="hidden" name="status" value="approved">
+                                    <button type="submit" class="btn btn-sm btn-terima">Terima</button>
+                                </form>
+                            </div>
+                        </td>
+                        @else
                         <td class="t-small text-muted-pr">{{ $b->updated_at->format('j') }} {{ $bulanIndo[$b->updated_at->month] }}</td>
                         <td><span class="badge-status badge-{{ $b->status }}">{{ $labelStatus[$b->status] }}</span></td>
                         <td class="text-end">
@@ -94,9 +127,10 @@
                                 Ubah
                             </button>
                         </td>
+                        @endif
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="text-center py-5 text-muted-pr">Tidak ada pengajuan pada tab ini.</td></tr>
+                    <tr><td colspan="{{ $antrean ? 6 : 7 }}" class="text-center py-5 text-muted-pr">Tidak ada pengajuan pada tab ini.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -105,7 +139,12 @@
 
 <div class="mt-3 d-flex flex-column gap-1">
     <p class="t-small text-faint d-flex align-items-center gap-2 mb-0">
-        <i class="bi bi-info-circle"></i> Status pengajuan yang sudah diverifikasi masih bisa diubah lewat tombol Ubah.
+        <i class="bi bi-info-circle"></i>
+        @if ($antrean)
+            Jika satu pengajuan diterima, pengajuan lain di slot yang sama otomatis ditolak.
+        @else
+            Status pengajuan yang sudah diverifikasi masih bisa diubah lewat tombol Ubah.
+        @endif
     </p>
     <p class="t-small text-faint d-flex align-items-center gap-2 mb-0">
         <i class="bi bi-info-circle"></i> Baris berlabel "Dicatat admin" adalah peminjaman di luar website yang dicatat manual oleh admin.

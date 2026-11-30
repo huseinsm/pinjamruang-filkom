@@ -12,16 +12,25 @@ class VerificationController extends Controller
 {
     public function dashboard()
     {
+        $now = now();
+
+        // Sesuai Figma: menunggu (total), disetujui hari ini, ditolak minggu ini, total ruangan
         $stats = [
             'pending'  => Booking::where('status', 'pending')->count(),
-            'approved' => Booking::where('status', 'approved')->count(),
-            'rejected' => Booking::where('status', 'rejected')->count(),
+            'approved' => Booking::where('status', 'approved')->whereDate('updated_at', $now->toDateString())->count(),
+            'rejected' => Booking::where('status', 'rejected')
+                ->whereBetween('updated_at', [$now->copy()->startOfWeek(), $now->copy()->endOfWeek()])->count(),
             'rooms'    => Room::count(),
+            'gedung'   => Room::distinct()->count('gedung'),
         ];
 
-        $recent = Booking::with('user', 'room')->latest('updated_at')->limit(8)->get();
+        // Antrean: pengajuan yang masih menunggu, jadwal terdekat lebih dulu
+        $queue = Booking::with('user', 'room')
+            ->where('status', 'pending')
+            ->orderBy('tanggal')->orderBy('sesi')
+            ->limit(8)->get();
 
-        return view('admin.dashboard', compact('stats', 'recent'));
+        return view('admin.dashboard', compact('stats', 'queue', 'now'));
     }
 
     public function index(Request $request)
@@ -56,7 +65,23 @@ class VerificationController extends Controller
             });
         }
 
-        $bookings = $query->orderBy('tanggal', 'desc')->orderBy('sesi')->paginate(8)->withQueryString();
+        // Tab Menunggu: jadwal terdekat dulu (antrean). Tab lain: terbaru dulu.
+        if ($tab === 'menunggu') {
+            $query->orderBy('tanggal')->orderBy('sesi')->orderBy('created_at');
+        } else {
+            $query->orderBy('tanggal', 'desc')->orderBy('sesi');
+        }
+
+        $bookings = $query->paginate(8)->withQueryString();
+
+        // Jumlah pengajuan menunggu per slot (ruangan + tanggal + sesi) untuk penanda bentrok di Figma
+        // ("2 pengajuan di slot ini").
+        $slotPending = Booking::where('status', 'pending')
+            ->whereIn('room_id', $bookings->pluck('room_id')->unique())
+            ->selectRaw('room_id, tanggal, sesi, count(*) as total')
+            ->groupBy('room_id', 'tanggal', 'sesi')
+            ->get()
+            ->mapWithKeys(fn ($r) => [$r->room_id.'|'.substr((string) $r->tanggal, 0, 10).'|'.$r->sesi => (int) $r->total]);
 
         $counts = [
             'menunggu'  => Booking::where('status', 'pending')->count(),
@@ -68,7 +93,7 @@ class VerificationController extends Controller
         $rooms = Room::orderBy('gedung')->orderBy('lantai')->orderBy('ruangan')
             ->get(['id', 'gedung', 'lantai', 'ruangan', 'kapasitas']);
 
-        return view('admin.verifikasi.index', compact('bookings', 'tab', 'search', 'counts', 'rooms'));
+        return view('admin.verifikasi.index', compact('bookings', 'tab', 'search', 'counts', 'rooms', 'slotPending'));
     }
 
     public function update(Request $request, Booking $booking)
