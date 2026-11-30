@@ -18,7 +18,7 @@
         <div class="hero-stats">
             <div class="hero-stat">
                 <span class="hero-stat-value">4 gedung</span>
-                <span class="hero-stat-label"><span class="d-none d-lg-inline">F, G, A &amp; Rinov</span><span class="d-lg-none">F, G, A, Rinov</span></span>
+                <span class="hero-stat-label"><span class="d-none d-lg-inline">F, G, A &amp; RV</span><span class="d-lg-none">F, G, A, RV</span></span>
             </div>
             <span class="hero-divider" aria-hidden="true"></span>
             <div class="hero-stat">

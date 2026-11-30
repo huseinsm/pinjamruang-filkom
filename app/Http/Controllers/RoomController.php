@@ -21,7 +21,7 @@ class RoomController extends Controller
                     // angka saja -> nomor ruangan
                     $query->where('ruangan', (int) $q);
                 } elseif (preg_match('/^(\D+?)\s*(\d+)\.(\d+)$/u', $q, $m)) {
-                    // nama lengkap, mis. "F 4.5", "F4.5", "Rinov 3.1"
+                    // nama lengkap, mis. "F 4.5", "F4.5", "RV 3.1"
                     $query->where('gedung', trim($m[1]))->where('lantai', (int) $m[2])->where('ruangan', (int) $m[3]);
                 } else {
                     $query->where('gedung', 'like', "%{$q}%");

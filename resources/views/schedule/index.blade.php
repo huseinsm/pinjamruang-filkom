@@ -17,17 +17,19 @@
     .lg-past { background: var(--pr-bg); border: 1px dashed var(--pr-border-strong); }
 
     .sched-card { padding: 8px 20px 12px; overflow-x: auto; }
-    .sched-table { min-width: 780px; }
-    .sched-row { display: grid; grid-template-columns: 210px repeat(var(--n, 4), minmax(120px, 1fr)); gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--pr-border); }
+    /* 11 sesi per jam: kolom ringkas, kolom ruangan menempel saat tabel digeser horizontal */
+    .sched-table { min-width: calc(160px + var(--n, 11) * 78px); }
+    .sched-row { display: grid; grid-template-columns: 160px repeat(var(--n, 11), minmax(70px, 1fr)); gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--pr-border); }
+    .sched-row > :first-child { position: sticky; left: 0; z-index: 1; background: var(--pr-surface); align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding-right: 8px; }
     .sched-row:last-child { border-bottom: 0; }
     .sched-head { padding: 12px 0; }
     .sched-head .sched-sesi { font-size: 13px; line-height: 18px; font-weight: 600; }
-    .sched-head .sched-jam { font-size: 13px; line-height: 20px; color: var(--pr-muted); }
+    .sched-head .sched-jam { font-size: 11px; line-height: 16px; color: var(--pr-muted); white-space: nowrap; }
     .sched-room-code { font-size: 13px; line-height: 18px; font-weight: 600; }
     .sched-room-sub { font-size: 13px; line-height: 20px; color: var(--pr-muted); }
 
-    .slot { display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 10px; border-radius: 8px;
-        font-size: 13px; line-height: 20px; font-weight: 500; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .slot { display: flex; align-items: center; justify-content: center; gap: 5px; height: 36px; padding: 0 6px; border-radius: 8px;
+        font-size: 12px; line-height: 20px; font-weight: 500; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .slot-open { background: #fff; border: 1px solid var(--pr-border-strong); color: var(--pr-approved-fg); }
     .slot-open::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
     .slot-open:hover { background: var(--pr-approved-bg); border-color: var(--pr-approved-fg); color: var(--pr-approved-fg); }
@@ -87,7 +89,7 @@
 <div class="sched-meta">
     <div class="sched-legend">
         <span><i class="lg-open"></i>Tersedia</span>
-        <span><i class="lg-used"></i>Terpakai (sudah disetujui)</span>
+        <span><i class="lg-used"></i>Dipakai</span>
         <span><i class="lg-past"></i>Sudah lewat</span>
     </div>
     <div>{{ $tanggalLabel }} &middot; Menampilkan {{ $rooms->count() }} ruangan</div>
@@ -101,7 +103,7 @@
             @foreach ($sesi as $no => $s)
                 <div>
                     <div class="sched-sesi">Sesi {{ $no }}</div>
-                    <div class="sched-jam">{{ $s['mulai'] }} – {{ $s['selesai'] }}</div>
+                    <div class="sched-jam">{{ $s['mulai'] }}–{{ $s['selesai'] }}</div>
                 </div>
             @endforeach
         </div>
@@ -119,7 +121,7 @@
                            href="{{ url('/pengajuan/buat') . '?' . http_build_query(['room_id' => $room->id, 'tanggal' => $tanggal->toDateString(), 'sesi' => $no]) }}"
                            aria-label="Ajukan {{ $room->kode }} sesi {{ $no }}">Tersedia</a>
                     @elseif ($c['status'] === 'terpakai')
-                        <div class="slot slot-used" title="{{ $c['label'] }}">{{ \Illuminate\Support\Str::limit($c['label'], 22) }}</div>
+                        <div class="slot slot-used">Dipakai</div>
                     @else
                         <div class="slot slot-past">Lewat</div>
                     @endif
@@ -133,7 +135,7 @@
 
 <div class="sched-note">
     <i class="bi bi-info-circle" aria-hidden="true"></i>
-    Sel Terpakai hanya untuk pengajuan yang sudah disetujui. Klik sel Tersedia untuk langsung mengajukan.
+    Sel Dipakai hanya untuk pengajuan yang sudah disetujui. Klik sel Tersedia untuk langsung mengajukan.
 </div>
 @endsection
 

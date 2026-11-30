@@ -19,8 +19,8 @@ class RoomSeeder extends Seeder
             ['F', 4, 5, 60],
             ['G', 1, 2, 30],
             ['G', 2, 1, 36],
-            ['Rinov', 3, 1, 20],
-            ['Rinov', 4, 2, 80],
+            ['RV', 3, 1, 20],
+            ['RV', 4, 2, 80],
         ];
 
         foreach ($rooms as [$gedung, $lantai, $ruangan, $kapasitas]) {

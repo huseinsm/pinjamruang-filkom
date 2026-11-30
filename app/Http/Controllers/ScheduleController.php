@@ -41,7 +41,7 @@ class ScheduleController extends Controller
                 $akhir = $tanggal->copy()->setTimeFromTimeString(str_replace('.', ':', $s['selesai']));
 
                 if ($b = $booking->get($no)) {
-                    $slots[$room->id][$no] = ['status' => 'terpakai', 'label' => $b->keperluan];
+                    $slots[$room->id][$no] = ['status' => 'terpakai', 'label' => 'Dipakai'];
                 } elseif ($akhir->lt($sekarang)) {
                     $slots[$room->id][$no] = ['status' => 'lewat', 'label' => 'Lewat'];
                 } else {
