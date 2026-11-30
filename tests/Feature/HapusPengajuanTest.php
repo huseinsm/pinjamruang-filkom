@@ -100,11 +100,11 @@ class HapusPengajuanTest extends TestCase
         $admin = $this->admin();
         $url = '/jadwal?tanggal='.$b->tanggal->toDateString();
 
-        $this->actingAs($admin)->get($url)->assertSee('slot slot-used', false);
+        $this->actingAs($admin)->followingRedirects()->get($url)->assertSee('slot slot-used', false);
 
         $this->actingAs($admin)->delete(route('admin.verifications.destroy', $b));
 
-        $this->actingAs($admin)->get($url)->assertDontSee('slot slot-used', false);
+        $this->actingAs($admin)->followingRedirects()->get($url)->assertDontSee('slot slot-used', false);
         $this->assertSame(0, Booking::count());
     }
 
@@ -117,6 +117,6 @@ class HapusPengajuanTest extends TestCase
 
         $this->actingAs($admin)->delete(route('admin.verifications.destroyStatus', 'disetujui'));
 
-        $this->actingAs($admin)->get($url)->assertDontSee('slot slot-used', false);
+        $this->actingAs($admin)->followingRedirects()->get($url)->assertDontSee('slot slot-used', false);
     }
 }
