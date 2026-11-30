@@ -12,11 +12,11 @@
     .ajukan-step { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--pr-primary-soft); color: var(--pr-primary); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
     .ajukan-divider { border: 0; border-top: 1px solid var(--pr-border); margin: 28px 0; opacity: 1; }
     .sesi-chip { position: relative; display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 12px 36px 12px 14px; border: 1px solid var(--pr-border-strong); border-radius: 12px; background: var(--pr-surface); cursor: pointer; }
-    .sesi-chip::after { content: ""; position: absolute; top: 12px; right: 12px; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--pr-border-strong); background: #fff; }
+    .sesi-chip::after { content: ""; position: absolute; top: 12px; right: 12px; width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--pr-border-strong); background: #fff; }
     .sesi-chip .jam { font-size: 13px; color: var(--pr-muted); }
     .sesi-chip .ket { font-size: 13px; font-weight: 500; color: var(--pr-approved-fg); }
     .btn-check:checked + .sesi-chip { border-color: var(--pr-primary); box-shadow: 0 0 0 1px var(--pr-primary); background: var(--pr-primary-soft); }
-    .btn-check:checked + .sesi-chip::after { border-color: var(--pr-primary); background: radial-gradient(var(--pr-primary) 0 4px, #fff 4.5px); }
+    .btn-check:checked + .sesi-chip::after { border-color: var(--pr-primary); background: var(--pr-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2 6.8 11 12 5.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat; }
     .btn-check:checked + .sesi-chip .ket { color: var(--pr-primary); }
     .btn-check:focus-visible + .sesi-chip { outline: 2px solid var(--pr-primary); outline-offset: 2px; }
     .btn-check:disabled + .sesi-chip { background: var(--pr-subtle); border-color: var(--pr-border); cursor: not-allowed; opacity: 1; }
@@ -36,7 +36,7 @@
 @section('content')
     @php
         $awalRoom = old('room_id', $prefill['room_id']);
-        $awalSesi = (string) old('sesi', $prefill['sesi']);
+        $awalSesi = collect(old('sesi', $prefill['sesi']))->map(fn ($n) => (string) $n)->all();
     @endphp
 
     <nav class="ajukan-crumb" aria-label="Breadcrumb">
@@ -90,7 +90,7 @@
             <span class="ajukan-step">2</span>
             <div>
                 <h2 class="t-h3 mb-0">Waktu</h2>
-                <p class="t-small text-muted-pr mb-0">Sesi yang sudah disetujui untuk kegiatan lain tidak bisa dipilih.</p>
+                <p class="t-small text-muted-pr mb-0">Pilih satu atau beberapa sesi. Sesi yang sudah dipakai kegiatan lain tidak bisa dipilih.</p>
             </div>
         </div>
         <div class="field-row mb-3">
@@ -106,8 +106,8 @@
         <div class="row g-2" id="sesiList">
             @foreach ($sesi as $no => $s)
                 <div class="col-6 col-sm-4 col-lg-2">
-                    <input type="radio" class="btn-check" name="sesi" id="sesi{{ $no }}" value="{{ $no }}"
-                           data-sesi="{{ $no }}" data-selesai="{{ $s['selesai'] }}" {{ $awalSesi === (string) $no ? 'checked' : '' }}>
+                    <input type="checkbox" class="btn-check" name="sesi[]" id="sesi{{ $no }}" value="{{ $no }}"
+                           data-sesi="{{ $no }}" data-selesai="{{ $s['selesai'] }}" {{ in_array((string) $no, $awalSesi, true) ? 'checked' : '' }}>
                     <label class="sesi-chip" for="sesi{{ $no }}">
                         <span class="t-label">Sesi {{ $no }}</span>
                         <span class="jam">{{ $s['mulai'] }} – {{ $s['selesai'] }}</span>
@@ -117,6 +117,8 @@
             @endforeach
         </div>
         @error('sesi') <div class="field-error mt-2">{{ $message }}</div> @enderror
+        @error('sesi.*') <div class="field-error mt-2">{{ $message }}</div> @enderror
+        <div class="field-hint mt-2" id="sesiRingkas"></div>
 
         <hr class="ajukan-divider">
 
@@ -199,7 +201,8 @@
         const roomId = document.getElementById('room_id');
         const info = document.getElementById('ruangInfo');
         const tanggal = document.getElementById('tanggal');
-        const chips = document.querySelectorAll('#sesiList input[name="sesi"]');
+        const chips = document.querySelectorAll('#sesiList input[name="sesi[]"]');
+        const ringkas = document.getElementById('sesiRingkas');
 
         const uniq = (arr) => [...new Set(arr)];
         const fill = (el, items, placeholder) => {
@@ -247,8 +250,19 @@
                 chip.disabled = terpakai || lewat;
                 if (chip.disabled && chip.checked) chip.checked = false;
                 chip.nextElementSibling.querySelector('.ket').textContent =
-                    terpakai ? 'Terpakai' : lewat ? 'Lewat' : (chip.checked ? 'Dipilih' : 'Tersedia');
+                    terpakai ? 'Dipakai' : lewat ? 'Lewat' : (chip.checked ? 'Dipilih' : 'Tersedia');
             });
+
+            // Ringkasan sesi terpilih, contoh "3 sesi dipilih: Sesi 3–5 · 09.00–12.00"
+            const dipilih = [...chips].filter(c => c.checked).map(c => Number(c.dataset.sesi)).sort((a, b) => a - b);
+            if (!dipilih.length) { ringkas.textContent = ''; return; }
+            const urut = dipilih.every((n, i) => i === 0 || n === dipilih[i - 1] + 1);
+            const jam = n => chips[n - 1].nextElementSibling.querySelector('.jam').textContent.replace(/\s/g, '');
+            const mulai = jam(dipilih[0]).split('–')[0], selesai = jam(dipilih[dipilih.length - 1]).split('–')[1];
+            ringkas.textContent = dipilih.length + ' sesi dipilih: ' + (dipilih.length === 1
+                ? 'Sesi ' + dipilih[0] + ' · ' + mulai + '–' + selesai
+                : urut ? 'Sesi ' + dipilih[0] + '–' + dipilih[dipilih.length - 1] + ' · ' + mulai + '–' + selesai
+                : 'Sesi ' + dipilih.join(', '));
         }
 
         gedung.addEventListener('change', () => { loadLantai(); resolveRoom(); });

@@ -55,7 +55,7 @@ class PengajuanTest extends TestCase
         return array_merge([
             'room_id' => $room->id,
             'tanggal' => now('Asia/Jakarta')->addDay()->toDateString(),
-            'sesi' => 2,
+            'sesi' => [2],
             'keperluan' => 'Rapat koordinasi panitia',
             'surat' => $this->surat(),
         ], $ubah);
@@ -149,7 +149,7 @@ class PengajuanTest extends TestCase
         // Sesi 1 sudah lewat pada pukul 13.00 (berlaku untuk sesi lama maupun sesi per jam)
         $this->actingAs($user)->post('/pengajuan', $this->payload($room, [
             'tanggal' => now('Asia/Jakarta')->toDateString(),
-            'sesi' => 1,
+            'sesi' => [1],
         ]))->assertSessionHasErrors('sesi');
     }
 
@@ -222,5 +222,44 @@ class PengajuanTest extends TestCase
         $this->actingAs($this->makeUser())->get('/pengajuan/buat')
             ->assertSee('templates/contoh-templat-surat-peminjaman-ruangan.docx', false)
             ->assertSee('enctype="multipart/form-data"', false);
+    }
+
+    public function test_satu_pengajuan_bisa_beberapa_sesi_dengan_satu_surat(): void
+    {
+        $user = $this->makeUser();
+        $room = $this->room();
+
+        $this->actingAs($user)->post('/pengajuan', $this->payload($room, ['sesi' => [4, 2, 3]]))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('bookings.index'));
+
+        $rows = Booking::orderBy('sesi')->get();
+        $this->assertSame([2, 3, 4], $rows->pluck('sesi')->map(fn ($n) => (int) $n)->all());
+        $this->assertCount(1, $rows->pluck('grup')->unique());
+        $this->assertNotNull($rows->first()->grup);
+        $this->assertCount(1, $rows->pluck('surat_path')->unique());
+
+        // Pengajuan Saya menampilkannya sebagai satu baris
+        $this->actingAs($user)->get('/pengajuan')
+            ->assertSee(\App\Support\Sesi::ringkas([2, 3, 4]))
+            ->assertViewHas('counts', fn ($c) => $c['all'] === 1 && $c['pending'] === 1);
+    }
+
+    public function test_pengajuan_beberapa_sesi_ditolak_jika_salah_satu_sudah_dipakai(): void
+    {
+        $user = $this->makeUser();
+        $lain = $this->makeUser('user', 'nadia@student.ub.ac.id');
+        $room = $this->room();
+        Booking::create($this->data($room, ['user_id' => $lain->id, 'sesi' => 3, 'status' => 'approved']));
+
+        $this->actingAs($user)->post('/pengajuan', $this->payload($room, ['sesi' => [2, 3, 4]]))
+            ->assertSessionHasErrors(['sesi' => 'Sesi 3 sudah disetujui untuk kegiatan lain. Pilih sesi atau ruangan lain.']);
+        $this->assertDatabaseCount('bookings', 1);
+    }
+
+    public function test_sesi_wajib_dipilih_minimal_satu(): void
+    {
+        $this->actingAs($this->makeUser())->post('/pengajuan', $this->payload($this->room(), ['sesi' => []]))
+            ->assertSessionHasErrors('sesi');
     }
 }

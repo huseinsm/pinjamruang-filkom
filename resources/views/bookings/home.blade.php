@@ -28,7 +28,7 @@
                         <div class="text-muted-pr small mb-3">Gedung {{ $next->room->gedung }} · Lantai {{ $next->room->lantai }}</div>
                         <ul class="list-unstyled small mb-0 d-grid gap-2">
                             <li><i class="bi bi-calendar-event me-2 text-muted-pr"></i>{{ $next->tanggal->translatedFormat('l, j F Y') }}</li>
-                            <li><i class="bi bi-clock me-2 text-muted-pr"></i>Sesi {{ $next->sesi }} · {{ $next->jam_sesi }}</li>
+                            <li><i class="bi bi-clock me-2 text-muted-pr"></i>{{ $next->label_sesi }}</li>
                             <li><i class="bi bi-card-text me-2 text-muted-pr"></i>{{ $next->keperluan }}</li>
                         </ul>
                     @else
@@ -77,7 +77,7 @@
                                                 </td>
                                                 <td>
                                                     <div class="text-nowrap">{{ $row->tanggal->translatedFormat('D, j M Y') }}</div>
-                                                    <div class="small text-muted-pr">Sesi {{ $row->sesi }}</div>
+                                                    <div class="small text-muted-pr">{{ $row->label_sesi }}</div>
                                                 </td>
                                                 <td class="small">{{ \Illuminate\Support\Str::limit($row->keperluan, 40) }}</td>
                                                 <td class="text-end">@include('bookings._status', ['status' => $row->status])</td>
@@ -92,7 +92,7 @@
                                 @foreach ($latest as $row)
                                     <div class="d-flex justify-content-between align-items-start gap-2 py-2 {{ $loop->last ? '' : 'border-bottom' }}">
                                         <div>
-                                            <div class="fw-semibold small">{{ $row->room->nama }} · {{ $row->tanggal->translatedFormat('D, j M') }} · Sesi {{ $row->sesi }}</div>
+                                            <div class="fw-semibold small">{{ $row->room->nama }} · {{ $row->tanggal->translatedFormat('D, j M') }} · {{ $row->label_sesi }}</div>
                                             <div class="small text-muted-pr">{{ \Illuminate\Support\Str::limit($row->keperluan, 40) }}</div>
                                         </div>
                                         @include('bookings._status', ['status' => $row->status])

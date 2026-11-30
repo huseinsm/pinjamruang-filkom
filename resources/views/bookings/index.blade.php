@@ -74,7 +74,7 @@
                                     <div class="small text-muted-pr">Gedung {{ $b->room->gedung }} · Lt {{ $b->room->lantai }}</div>
                                 </td>
                                 <td>{{ $b->tanggal->translatedFormat('D, j M Y') }}</td>
-                                <td class="text-nowrap">Sesi {{ $b->sesi }} · {{ $b->jam_sesi }}</td>
+                                <td class="text-nowrap">{{ $b->label_sesi }}</td>
                                 <td class="small">{{ $b->keperluan }}</td>
                                 <td class="small">@include('bookings._surat', ['booking' => $b])</td>
                                 <td class="small text-muted-pr">{{ $b->created_at->translatedFormat('j M Y') }}</td>
@@ -95,7 +95,7 @@
                             <div class="fw-bold">{{ $b->room->nama }}</div>
                             @include('bookings._status', ['status' => $b->status])
                         </div>
-                        <div class="small text-muted-pr mb-2">{{ $b->tanggal->translatedFormat('D, j M Y') }} · Sesi {{ $b->sesi }}</div>
+                        <div class="small text-muted-pr mb-2">{{ $b->tanggal->translatedFormat('D, j M Y') }} · {{ $b->label_sesi }}</div>
                         <div class="small">{{ $b->keperluan }}</div>
                         <div class="small mt-1">@include('bookings._surat', ['booking' => $b])</div>
                         <hr class="my-2">

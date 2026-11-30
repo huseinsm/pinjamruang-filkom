@@ -6,7 +6,10 @@ use App\Models\Booking;
 use App\Models\Room;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Support\Sesi;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -29,19 +32,24 @@ class BookingController extends Controller
         $user = auth()->user();
         $now = now('Asia/Jakarta');
 
-        $latest = Booking::with('room')
-            ->where('user_id', $user->id)
-            ->latest()
-            ->limit(5)
-            ->get();
+        $latest = $this->kelompokkan(
+            Booking::with('room')->where('user_id', $user->id)->latest()->limit(40)->get()
+        )->take(5);
 
-        $next = Booking::with('room')
+        $nextFirst = Booking::with('room')
             ->where('user_id', $user->id)
             ->where('status', 'approved')
             ->whereDate('tanggal', '>=', $now->toDateString())
             ->orderBy('tanggal')
             ->orderBy('sesi')
             ->first();
+
+        // Jadwal berikutnya beserta sesi lain dalam pengajuan yang sama
+        $next = $nextFirst ? $this->kelompokkan(
+            $nextFirst->grup
+                ? Booking::with('room')->where('grup', $nextFirst->grup)->where('status', 'approved')->get()
+                : collect([$nextFirst])
+        )->first() : null;
 
         $hour = (int) $now->format('G');
         $greeting = match (true) {
@@ -96,7 +104,7 @@ class BookingController extends Controller
         $prefill = [
             'room_id' => $request->query('room_id'),
             'tanggal' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggalQuery) && $tanggalQuery >= $today ? $tanggalQuery : $today,
-            'sesi' => $request->query('sesi'),
+            'sesi' => array_values(array_filter((array) $request->query('sesi'), 'is_numeric')),
         ];
 
         return view('bookings.create', [
@@ -121,7 +129,8 @@ class BookingController extends Controller
         $data = $request->validate([
             'room_id' => ['required', 'exists:rooms,id'],
             'tanggal' => ['required', 'date', 'after_or_equal:'.$today],
-            'sesi' => ['required', 'integer', 'in:'.implode(',', array_keys(config('sesi')))],
+            'sesi' => ['required', 'array', 'min:1'],
+            'sesi.*' => ['integer', 'distinct', 'in:'.implode(',', array_keys(config('sesi')))],
             'keperluan' => ['required', 'string', 'max:255'],
             // Surat permohonan (templat: public/templates/contoh-templat-surat-peminjaman-ruangan.docx)
             'surat' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:'.self::SURAT_MAX_KB],
@@ -131,8 +140,11 @@ class BookingController extends Controller
             'tanggal.required' => 'Tanggal peminjaman wajib diisi.',
             'tanggal.date' => 'Format tanggal tidak valid.',
             'tanggal.after_or_equal' => 'Tanggal peminjaman tidak boleh di masa lalu.',
-            'sesi.required' => 'Pilih salah satu sesi.',
-            'sesi.in' => 'Sesi yang dipilih tidak valid.',
+            'sesi.required' => 'Pilih minimal satu sesi.',
+            'sesi.array' => 'Pilih minimal satu sesi.',
+            'sesi.min' => 'Pilih minimal satu sesi.',
+            'sesi.*.in' => 'Sesi yang dipilih tidak valid.',
+            'sesi.*.distinct' => 'Sesi yang dipilih tidak boleh dobel.',
             'keperluan.required' => 'Keperluan kegiatan wajib diisi.',
             'keperluan.max' => 'Keperluan maksimal 255 karakter.',
             'surat.required' => 'Unggah surat permohonan peminjaman.',
@@ -142,56 +154,58 @@ class BookingController extends Controller
             'surat.max' => 'Ukuran surat maksimal 2 MB.',
         ]);
 
+        $daftarSesi = collect($data['sesi'])->map(fn ($n) => (int) $n)->sort()->values();
+        $label = fn (Collection $n) => 'Sesi '.$n->implode(', ');
+
         // Sesi hari ini yang jamnya sudah lewat tidak bisa diajukan (di Jadwal tampil "Lewat")
-        $selesai = config('sesi')[$data['sesi']]['selesai'];
-        $akhirSesi = Carbon::parse($data['tanggal'].' '.str_replace('.', ':', $selesai), 'Asia/Jakarta');
-        if ($akhirSesi->lt(now('Asia/Jakarta'))) {
-            return back()
-                ->withInput()
-                ->withErrors(['sesi' => 'Sesi ini sudah lewat. Pilih sesi atau tanggal lain.']);
+        $lewat = $daftarSesi->filter(function (int $n) use ($data) {
+            $selesai = str_replace('.', ':', config('sesi')[$n]['selesai']);
+
+            return Carbon::parse($data['tanggal'].' '.$selesai, 'Asia/Jakarta')->lt(now('Asia/Jakarta'));
+        });
+        if ($lewat->isNotEmpty()) {
+            return back()->withInput()
+                ->withErrors(['sesi' => $label($lewat).' sudah lewat. Pilih sesi atau tanggal lain.']);
         }
 
-        // User yang sama tidak perlu mengajukan slot yang sama dua kali selama masih menunggu
-        $duplikat = Booking::where('user_id', auth()->id())
-            ->where('room_id', $data['room_id'])
+        $slot = fn () => Booking::where('room_id', $data['room_id'])
             ->whereDate('tanggal', $data['tanggal'])
-            ->where('sesi', $data['sesi'])
-            ->where('status', 'pending')
-            ->exists();
+            ->whereIn('sesi', $daftarSesi);
 
-        if ($duplikat) {
-            return back()
-                ->withInput()
-                ->withErrors(['sesi' => 'Kamu sudah mengajukan ruangan dan sesi ini, tunggu verifikasi admin.']);
+        // User yang sama tidak perlu mengajukan slot yang sama dua kali selama masih menunggu
+        $duplikat = $slot()->where('user_id', auth()->id())->where('status', 'pending')->pluck('sesi')->sort()->values();
+        if ($duplikat->isNotEmpty()) {
+            return back()->withInput()
+                ->withErrors(['sesi' => 'Kamu sudah mengajukan '.$label($duplikat).' di ruangan ini, tunggu verifikasi admin.']);
         }
 
         // Sesi yang sudah disetujui untuk kegiatan lain tidak boleh diajukan lagi
-        $taken = Booking::where('room_id', $data['room_id'])
-            ->whereDate('tanggal', $data['tanggal'])
-            ->where('sesi', $data['sesi'])
-            ->where('status', 'approved')
-            ->exists();
-
-        if ($taken) {
-            return back()
-                ->withInput()
-                ->withErrors(['sesi' => 'Sesi ini sudah disetujui untuk kegiatan lain. Pilih sesi atau ruangan lain.']);
+        $terpakai = $slot()->where('status', 'approved')->pluck('sesi')->sort()->values();
+        if ($terpakai->isNotEmpty()) {
+            return back()->withInput()
+                ->withErrors(['sesi' => $label($terpakai).' sudah disetujui untuk kegiatan lain. Pilih sesi atau ruangan lain.']);
         }
 
-        $booking = new Booking([
-            'user_id' => auth()->id(),
-            'room_id' => $data['room_id'],
-            'tanggal' => $data['tanggal'],
-            'sesi' => $data['sesi'],
-            'keperluan' => $data['keperluan'],
-            'status' => 'pending',
-        ]);
-
-        // Simpan di disk privat dengan nama acak; nama asli hanya untuk ditampilkan/diunduh
+        // Satu file surat untuk semua sesi dalam pengajuan ini (disk privat, nama acak)
         $file = $request->file('surat');
-        $booking->surat_path = $file->store('surat', 'local');
-        $booking->surat_nama = Str::limit($file->getClientOriginalName(), 200, '');
-        $booking->save();
+        $suratPath = $file->store('surat', 'local');
+        $suratNama = Str::limit($file->getClientOriginalName(), 200, '');
+        $grup = (string) Str::uuid();
+
+        foreach ($daftarSesi as $n) {
+            $booking = new Booking([
+                'user_id' => auth()->id(),
+                'room_id' => $data['room_id'],
+                'tanggal' => $data['tanggal'],
+                'sesi' => $n,
+                'keperluan' => $data['keperluan'],
+                'status' => 'pending',
+            ]);
+            $booking->grup = $grup;
+            $booking->surat_path = $suratPath;
+            $booking->surat_nama = $suratNama;
+            $booking->save();
+        }
 
         return redirect()->route('bookings.index')
             ->with('success', 'Pengajuan berhasil dikirim dan menunggu persetujuan admin.');
@@ -209,25 +223,24 @@ class BookingController extends Controller
             $status = null;
         }
 
-        $mine = Booking::where('user_id', auth()->id());
+        // Satu pengajuan bisa berisi beberapa sesi (baris dengan grup yang sama) -> ditampilkan satu baris
+        $semua = $this->kelompokkan(
+            Booking::with('room')->where('user_id', auth()->id())->latest()->orderBy('sesi')->get()
+        );
+        $counts = $semua->countBy('status');
 
-        $counts = (clone $mine)
-            ->selectRaw('status, count(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
-
-        $bookings = (clone $mine)
-            ->with('room')
-            ->when($status, fn ($q) => $q->where('status', $status))
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+        $terfilter = $semua->when($status, fn ($c) => $c->where('status', $status))->values();
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $bookings = new LengthAwarePaginator(
+            $terfilter->forPage($page, 10)->values(), $terfilter->count(), 10, $page,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
 
         return view('bookings.index', [
             'bookings' => $bookings,
             'status' => $status,
             'counts' => [
-                'all' => $counts->sum(),
+                'all' => $semua->count(),
                 'pending' => (int) ($counts['pending'] ?? 0),
                 'approved' => (int) ($counts['approved'] ?? 0),
                 'rejected' => (int) ($counts['rejected'] ?? 0),
@@ -249,6 +262,29 @@ class BookingController extends Controller
         return str_ends_with(strtolower($booking->surat_path), '.pdf')
             ? $disk->response($booking->surat_path, $nama)
             : $disk->download($booking->surat_path, $nama);
+    }
+
+    // Gabungkan baris booking satu pengajuan (grup sama) menjadi satu objek ringkas untuk tampilan.
+    private function kelompokkan(Collection $rows): Collection
+    {
+        return $rows->groupBy(fn (Booking $b) => $b->grup ?: 'id-'.$b->id)
+            ->map(function (Collection $g) {
+                $first = $g->sortBy('sesi')->first();
+
+                return (object) [
+                    'id' => $first->id,
+                    'room' => $first->room,
+                    'tanggal' => $first->tanggal,
+                    'sesi' => $g->pluck('sesi')->map(fn ($n) => (int) $n)->sort()->values(),
+                    'label_sesi' => Sesi::ringkas($g->pluck('sesi')),
+                    'keperluan' => $first->keperluan,
+                    'status' => $first->status,
+                    'created_at' => $first->created_at,
+                    'surat_path' => $first->surat_path,
+                    'surat_nama' => $first->surat_nama,
+                ];
+            })
+            ->values();
     }
 
     // Halaman pengajuan khusus pengguna. Admin diarahkan ke panelnya
