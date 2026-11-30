@@ -29,6 +29,12 @@
     .detail-list dt{font-weight:500;color:var(--pr-muted);}
     .detail-list dd{margin:0;min-width:0;word-break:break-word;}
     .detail-aksi{display:none;}
+    .btn-hapus{width:34px;padding-left:0;padding-right:0;background:#fff;border:1px solid var(--pr-border-strong);color:var(--pr-muted);}
+    .btn-hapus:hover{background:var(--pr-rejected-bg);border-color:var(--pr-rejected-fg);color:var(--pr-rejected-fg);}
+    .btn-hapus-semua{background:#fff;border:1px solid var(--pr-rejected-fg);color:var(--pr-rejected-fg);font-weight:600;}
+    .btn-hapus-semua:hover{background:var(--pr-rejected-bg);color:var(--pr-rejected-fg);border-color:var(--pr-rejected-fg);}
+    .btn-hapus-konfirmasi{background:var(--pr-rejected-fg);color:#fff;border:0;font-weight:600;}
+    .btn-hapus-konfirmasi:hover{background:var(--pr-rejected-fg);color:#fff;filter:brightness(.92);}
     .aksi-baris{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:nowrap;}
     .aksi-baris form{margin:0;}
     @media (max-width:575.98px){ .detail-list{grid-template-columns:1fr;gap:4px;} .detail-list dd{margin-bottom:10px;} }
@@ -72,11 +78,20 @@
         <a href="{{ $urlTab('ditolak') }}"   class="{{ $tab === 'ditolak'   ? 'active' : '' }}">Ditolak <span class="count">{{ $counts['ditolak'] }}</span></a>
         <a href="{{ $urlTab('semua') }}"     class="{{ $tab === 'semua'     ? 'active' : '' }}">Semua <span class="count">{{ $counts['semua'] }}</span></a>
     </nav>
+    <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+    @if (in_array($tab, ['disetujui', 'ditolak'], true) && $counts[$tab] > 0)
+        <button type="button" class="btn btn-sm btn-hapus-semua"
+            data-hapus-url="{{ route('admin.verifications.destroyStatus', $tab) }}"
+            data-hapus-teks="Semua {{ $counts[$tab] }} pengajuan berstatus {{ $tab }} akan dihapus permanen{{ $tab === 'disetujui' ? ' dan slotnya kembali tersedia di Jadwal Ruangan' : '' }}.">
+            <i class="bi bi-trash3"></i> Hapus semua
+        </button>
+    @endif
     <form method="GET" class="cari-verifikasi" role="search">
         <input type="hidden" name="status" value="{{ $tab }}">
         <i class="bi bi-search" aria-hidden="true"></i>
         <input type="search" name="q" value="{{ $search }}" class="form-control" placeholder="Cari pemohon atau ruangan" aria-label="Cari pemohon atau ruangan">
     </form>
+    </div>
 </div>
 
 @php $tampilStatus = $tab === 'semua'; @endphp
@@ -144,6 +159,11 @@
                                         data-surat="{{ $b->surat_path ? url('/pengajuan/'.$b->id.'/surat') : '' }}"
                                         data-ringkasan="{{ $b->nama_pemohon }} · {{ $b->room->kode }} · {{ $tglLabel }} · {{ $b->label_sesi }}">
                                         Ubah
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-hapus" title="Hapus pengajuan" aria-label="Hapus pengajuan"
+                                        data-hapus-url="{{ route('admin.verifications.destroy', $b) }}"
+                                        data-hapus-teks="Pengajuan {{ $b->nama_pemohon }} · {{ $b->room->kode }} · {{ $tglLabel }} · {{ $b->label_sesi }} akan dihapus permanen.">
+                                        <i class="bi bi-x-lg"></i>
                                     </button>
                                 @endif
                             </div>
@@ -215,6 +235,28 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+</div>
+
+{{-- Modal konfirmasi hapus (satu pengajuan atau semua) --}}
+<div class="modal fade" id="modalHapus" tabindex="-1" aria-labelledby="modalHapusJudul" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" id="formHapus" class="modal-content" style="border:0;border-radius:16px;">
+            @csrf
+            @method('DELETE')
+            <div class="modal-header border-0 px-4 pt-4 pb-0">
+                <h5 class="t-h3 mb-0" id="modalHapusJudul">Hapus pengajuan?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body px-4 pt-3 pb-2">
+                <p class="t-small mb-2" id="modalHapusTeks"></p>
+                <p class="t-small text-muted-pr mb-0">Tindakan ini tidak bisa dibatalkan.</p>
+            </div>
+            <div class="modal-footer border-0 px-4 pt-2 pb-4 gap-2">
+                <button type="button" class="btn btn-secondary-pr btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-sm btn-hapus-konfirmasi">Hapus</button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -381,6 +423,13 @@
 
 @push('scripts')
 <script>
+    document.querySelectorAll('[data-hapus-url]').forEach(btn => btn.addEventListener('click', () => {
+        document.getElementById('formHapus').action = btn.dataset.hapusUrl;
+        document.getElementById('modalHapusTeks').textContent = btn.dataset.hapusTeks;
+        document.getElementById('modalHapusJudul').textContent = btn.classList.contains('btn-hapus-semua') ? 'Hapus semua pengajuan?' : 'Hapus pengajuan?';
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalHapus')).show();
+    }));
+
     const modalDetail = document.getElementById('modalDetail');
     document.querySelectorAll('[data-detail]').forEach(btn => btn.addEventListener('click', () => {
         const tpl = document.getElementById(btn.dataset.detail).content.cloneNode(true);
