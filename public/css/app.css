@@ -77,6 +77,8 @@ h1, h2, h3, h4, h5, h6 { margin: 0; }
   --bs-btn-hover-color: var(--pr-text); --bs-btn-hover-bg: var(--pr-subtle); --bs-btn-hover-border-color: var(--pr-border-strong);
   --bs-btn-active-color: var(--pr-text); --bs-btn-active-bg: var(--pr-subtle); --bs-btn-active-border-color: var(--pr-border-strong);
 }
+/* btn-sm tetap 34px meski tombol sekunder punya border 1px */
+.btn-sm.btn-secondary-pr { --bs-btn-padding-y: 6px; }
 .btn-ghost {
   --bs-btn-color: var(--pr-primary); --bs-btn-bg: transparent;
   --bs-btn-hover-color: var(--pr-primary); --bs-btn-hover-bg: var(--pr-primary-soft);
@@ -200,7 +202,7 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
 /* ---------- Sidebar admin: lebar 264 ---------- */
 .admin-shell { display: flex; min-height: 100vh; }
 .sidebar {
-  width: 240px; flex: none; height: 100vh; position: sticky; top: 0; transition: width .2s ease;
+  width: 252px; flex: none; height: 100vh; position: sticky; top: 0; transition: width .2s ease;
   background: #fff; border-right: 1px solid var(--pr-border);
   padding: 24px 14px 20px; display: flex; flex-direction: column; justify-content: space-between;
 }
