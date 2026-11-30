@@ -37,7 +37,7 @@
 
     <footer class="site-footer">
         <div class="pr-container site-footer-inner">
-            <span><span class="d-none d-lg-inline">© {{ date('Y') }} PinjamRuang FILKOM — Proyek Akhir Pengembangan Aplikasi Web</span><span class="d-lg-none">© {{ date('Y') }} PinjamRuang FILKOM</span></span>
+            <span>© {{ date('Y') }} PinjamRuang FILKOM</span>
             <span>Fakultas Ilmu Komputer · Universitas Brawijaya</span>
         </div>
     </footer>
