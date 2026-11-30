@@ -11,12 +11,6 @@
 </div>
 
 <div class="profile-grid">
-    {{-- Kartu ringkasan akun --}}
-    <section class="pr-card profile-side" aria-label="Ringkasan akun">
-        @include('partials.avatar', ['user' => $user, 'class' => 'avatar-lg'])
-        <span class="chip">{{ $user->isAdmin() ? 'Admin' : 'Pengguna' }}</span>
-    </section>
-
     <div class="profile-forms">
         {{-- Informasi akun --}}
         <form method="POST" action="{{ route('profile.update') }}" class="pr-card profile-card" novalidate>
