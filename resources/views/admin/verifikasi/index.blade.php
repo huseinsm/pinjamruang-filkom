@@ -8,8 +8,8 @@
     .pr-tabs a.active{color:var(--pr-primary);border-bottom-color:var(--pr-primary);font-weight:600;}
     .pr-tabs .count{background:var(--pr-subtle);border-radius:999px;padding:1px 8px;font-size:11px;line-height:16px;font-weight:600;}
     .pr-tabs a.active .count{background:var(--pr-primary-soft);color:var(--pr-primary);}
-    .pr-table thead th{background:var(--pr-subtle);color:var(--pr-muted);font-size:11px;line-height:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:10px 16px;border:0;}
-    .pr-table tbody td{padding:14px 16px;border-color:var(--pr-border);vertical-align:middle;font-size:13px;line-height:20px;}
+    .pr-table thead th{background:var(--pr-subtle);color:var(--pr-muted);font-size:11px;line-height:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:10px 12px;border:0;}
+    .pr-table tbody td{padding:14px 12px;border-color:var(--pr-border);vertical-align:middle;font-size:13px;line-height:20px;}
     .pr-table tbody td:nth-child(2),.pr-table tbody td:nth-child(3){white-space:nowrap;}
     .pr-table tbody tr:last-child td{border-bottom:0;}
     .status-option{position:relative;display:flex;flex-direction:column;gap:2px;border:1px solid var(--pr-border-strong);border-radius:12px;padding:14px 40px 14px 16px;cursor:pointer;background:#fff;height:100%;}
@@ -96,7 +96,7 @@
                             <div class="t-label">{{ $hariIndo[$b->tanggal->format('D')] }}, {{ $b->tanggal->format('j') }} {{ $bulanIndo[$b->tanggal->month] }} {{ $b->tanggal->format('Y') }}</div>
                             <div class="t-small text-muted-pr">Sesi {{ $b->sesi }} · {{ $b->jam_sesi }}</div>
                         </td>
-                        <td style="min-width:180px;">
+                        <td style="min-width:150px;">
                             {{ $b->keperluan }}
                             <div class="mt-1">@include('admin.verifikasi._surat', ['booking' => $b])</div>
                             @php $diSlot = $slotPending[$b->room_id.'|'.$b->tanggal->toDateString().'|'.$b->sesi] ?? 0; @endphp
