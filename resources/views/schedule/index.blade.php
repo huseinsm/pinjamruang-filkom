@@ -42,6 +42,8 @@
 
     /* Mobile: satu kartu per ruangan, sesi tampil sebagai petak (tanpa geser horizontal) */
     @media (max-width: 767.98px) {
+        .page-head { flex-direction: column; align-items: stretch; gap: 16px; }
+        .page-head .btn { width: 100%; }
         .sched-meta { padding-inline: 4px; }
         .sched-card { padding: 4px 16px 8px; overflow: visible; }
         .sched-table { min-width: 0; }
