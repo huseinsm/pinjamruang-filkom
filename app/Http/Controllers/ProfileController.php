@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Booking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -13,14 +12,7 @@ class ProfileController extends Controller
 {
     public function edit(Request $request): View
     {
-        $user = $request->user();
-
-        // User: total pengajuan miliknya. Admin: pengajuan yang sudah diputuskan (disetujui/ditolak).
-        $bookingCount = $user->isAdmin()
-            ? Booking::whereIn('status', ['approved', 'rejected'])->count()
-            : $user->bookings()->count();
-
-        return view('profile.edit', compact('user', 'bookingCount'));
+        return view('profile.edit', ['user' => $request->user()]);
     }
 
     public function update(Request $request): RedirectResponse

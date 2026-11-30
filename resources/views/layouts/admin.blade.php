@@ -2,6 +2,8 @@
 <html lang="id">
 <head>
     @include('partials.head')
+    {{-- Terapkan status sidebar sebelum halaman tampil agar tidak berkedip --}}
+    <script>try { if (localStorage.getItem('sidebar-ciut') === '1') document.documentElement.classList.add('sidebar-collapsed'); } catch (e) {}</script>
 </head>
 <body>
     {{-- Layout admin — Sidebar/Admin (desktop) & Topbar/Mobile (Admin) + offcanvas --}}
@@ -28,6 +30,14 @@
         </main>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll('[data-sidebar-toggle]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var ciut = document.documentElement.classList.toggle('sidebar-collapsed');
+                try { localStorage.setItem('sidebar-ciut', ciut ? '1' : '0'); } catch (e) {}
+            });
+        });
+    </script>
     @stack('scripts')
 </body>
 </html>

@@ -176,7 +176,9 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
 .pr-user-meta { display: flex; flex-direction: column; text-align: left; }
 .pr-user-name { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--pr-text); }
 .pr-user-role { font-size: 13px; line-height: 20px; color: var(--pr-muted); }
-.pr-dropdown { border: 1px solid var(--pr-border); border-radius: 12px; padding: 6px; box-shadow: 0 8px 24px rgba(10, 27, 61, .08); min-width: 200px; }
+.pr-user-chip { min-width: 200px; }
+.pr-user-chip .pr-user-meta { flex: 1; }
+.pr-dropdown { border: 1px solid var(--pr-border); border-radius: 12px; padding: 6px; box-shadow: 0 8px 24px rgba(10, 27, 61, .08); min-width: 0; width: 100%; margin-top: 6px !important; }
 .pr-dropdown .dropdown-item { display: flex; align-items: center; gap: 10px; border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--pr-text); }
 .pr-dropdown .dropdown-item:hover { background: var(--pr-subtle); }
 .pr-dropdown .dropdown-item.text-danger-pr { color: var(--pr-rejected-fg); }
@@ -198,9 +200,9 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
 /* ---------- Sidebar admin: lebar 264 ---------- */
 .admin-shell { display: flex; min-height: 100vh; }
 .sidebar {
-  width: 264px; flex: none; height: 100vh; position: sticky; top: 0;
+  width: 240px; flex: none; height: 100vh; position: sticky; top: 0; transition: width .2s ease;
   background: #fff; border-right: 1px solid var(--pr-border);
-  padding: 24px 16px 20px; display: flex; flex-direction: column; justify-content: space-between;
+  padding: 24px 14px 20px; display: flex; flex-direction: column; justify-content: space-between;
 }
 .sidebar-top { display: flex; flex-direction: column; gap: 28px; }
 .sidebar-brand { padding-left: 8px; }
@@ -212,14 +214,30 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
 }
 .sidebar .nav-link:hover { background: var(--pr-subtle); color: var(--pr-text); }
 .sidebar .nav-link.active { background: var(--pr-primary-soft); color: var(--pr-primary); font-weight: 600; }
-.sidebar .nav-link .nav-text { flex: 1; }
+.sidebar .nav-link .nav-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sidebar-badge { padding: 1px 7px; border-radius: 999px; background: var(--pr-accent); color: #fff; font-size: 13px; line-height: 18px; font-weight: 600; }
 .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 10px; background: var(--pr-primary-soft); }
 .sidebar-user-link { flex: 1; min-width: 0; display: flex; flex-direction: column; text-decoration: none; }
 .sidebar-user .pr-user-name, .sidebar-user .pr-user-role { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sidebar-logout { border: 0; background: transparent; padding: 0; color: var(--pr-muted); display: inline-flex; }
 .sidebar-logout:hover { color: var(--pr-rejected-fg); }
-.admin-content { flex: 1; min-width: 0; padding: 40px 48px 80px; }
+.admin-content { flex: 1; min-width: 0; padding: 32px 40px 72px; }
+
+/* Sidebar diciutkan (tombol di bawah logo, status disimpan di localStorage) */
+.sidebar-toggle { border: 1px solid var(--pr-border); background: #fff; color: var(--pr-muted); border-radius: 8px; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.sidebar-toggle:hover { color: var(--pr-text); background: var(--pr-subtle); }
+.sidebar-brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sidebar-collapsed .admin-shell > .sidebar { width: 76px; padding-inline: 12px; }
+.sidebar-collapsed .admin-shell > .sidebar .sidebar-brand { flex-direction: column; padding-left: 0; }
+.sidebar-collapsed .admin-shell > .sidebar .logo-text,
+.sidebar-collapsed .admin-shell > .sidebar .nav-text,
+.sidebar-collapsed .admin-shell > .sidebar .sidebar-heading,
+.sidebar-collapsed .admin-shell > .sidebar .sidebar-user-link { display: none; }
+.sidebar-collapsed .admin-shell > .sidebar .nav-link { justify-content: center; position: relative; padding-inline: 0; }
+.sidebar-collapsed .admin-shell > .sidebar .sidebar-badge { position: absolute; top: 2px; right: 4px; padding: 0 5px; font-size: 11px; line-height: 16px; }
+.sidebar-collapsed .admin-shell > .sidebar .sidebar-user { flex-direction: column; padding: 10px 6px; }
+.sidebar-collapsed .sidebar-toggle svg { transform: rotate(180deg); }
+.offcanvas .sidebar-toggle { display: none; }
 .admin-topbar { display: none; }
 @media (max-width: 991.98px) {
   .admin-shell { display: block; }
@@ -333,8 +351,9 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
    ========================================================= */
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; }
 .page-head p { margin: 6px 0 0; color: var(--pr-muted); }
-.profile-grid { display: flex; align-items: flex-start; gap: 24px; }
-.profile-side { width: 340px; flex: none; padding: 28px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.profile-grid { display: flex; align-items: stretch; gap: 24px; }
+.profile-side { width: 320px; flex: none; padding: 32px 28px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; gap: 16px; padding-top: 40px; }
+.profile-side .profile-id { align-items: center; }
 .profile-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: 100%; }
 .profile-id .t-small { color: var(--pr-muted); word-break: break-all; }
 .profile-sep { align-self: stretch; height: 1px; background: var(--pr-border); }
