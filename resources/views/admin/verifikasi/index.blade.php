@@ -22,7 +22,7 @@
     .tabel-verifikasi tbody td{padding:16px 20px;}
     .tabel-verifikasi .avatar{display:inline-flex !important;}
     .min-w-0{min-width:0;}
-    .cari-verifikasi{position:relative;width:100%;max-width:260px;}
+    .cari-verifikasi{position:relative;width:260px;max-width:100%;}
     .cari-verifikasi .bi{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--pr-faint);pointer-events:none;}
     .cari-verifikasi .form-control{height:36px;font-size:13px;line-height:20px;border-radius:8px;padding-left:34px;}
     .detail-list{display:grid;grid-template-columns:110px 1fr;gap:14px 16px;margin:0;font-size:13px;line-height:20px;}
