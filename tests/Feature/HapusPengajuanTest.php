@@ -93,4 +93,30 @@ class HapusPengajuanTest extends TestCase
         $this->actingAs($this->admin())->get(route('admin.verifications.index', ['status' => 'semua']))
             ->assertDontSee(route('admin.verifications.destroyStatus', 'disetujui'));
     }
+
+    public function test_slot_di_jadwal_kembali_tersedia_setelah_pengajuan_dihapus(): void
+    {
+        $b = $this->booking('approved', 2);
+        $admin = $this->admin();
+        $url = '/jadwal?tanggal='.$b->tanggal->toDateString();
+
+        $this->actingAs($admin)->get($url)->assertSee('slot slot-used', false);
+
+        $this->actingAs($admin)->delete(route('admin.verifications.destroy', $b));
+
+        $this->actingAs($admin)->get($url)->assertDontSee('slot slot-used', false);
+        $this->assertSame(0, Booking::count());
+    }
+
+    public function test_hapus_semua_disetujui_membuka_kembali_slot_jadwal(): void
+    {
+        $b = $this->booking('approved', 1);
+        $this->booking('approved', 3);
+        $admin = $this->admin();
+        $url = '/jadwal?tanggal='.$b->tanggal->toDateString();
+
+        $this->actingAs($admin)->delete(route('admin.verifications.destroyStatus', 'disetujui'));
+
+        $this->actingAs($admin)->get($url)->assertDontSee('slot slot-used', false);
+    }
 }
