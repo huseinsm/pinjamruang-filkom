@@ -9,11 +9,16 @@
 @endphp
 <aside class="sidebar">
     <div class="sidebar-top">
-        <div class="sidebar-brand">@include('partials.logo', ['href' => url('/admin')])</div>
+        <div class="sidebar-brand">
+            @include('partials.logo', ['href' => url('/admin')])
+            <button type="button" class="sidebar-toggle" data-sidebar-toggle title="Ciutkan / lebarkan sidebar" aria-label="Ciutkan atau lebarkan sidebar">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+        </div>
         <nav class="sidebar-nav" aria-label="Navigasi admin">
             <span class="t-overline sidebar-heading">Panel Admin</span>
             @foreach ($adminNav as $item)
-                <a class="nav-link {{ $item['active'] ? 'active' : '' }}" href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif>
+                <a class="nav-link {{ $item['active'] ? 'active' : '' }}" href="{{ $item['url'] }}" title="{{ $item['label'] }}" @if ($item['active']) aria-current="page" @endif>
                     @include('partials.icon', ['name' => $item['icon']])
                     <span class="nav-text">{{ $item['label'] }}</span>
                     @if (! empty($item['badge']))

@@ -14,20 +14,7 @@
     {{-- Kartu ringkasan akun --}}
     <section class="pr-card profile-side" aria-label="Ringkasan akun">
         @include('partials.avatar', ['user' => $user, 'class' => 'avatar-lg'])
-        <div class="profile-id">
-            <span class="t-h3">{{ $user->name }}</span>
-            <span class="t-small">{{ $user->email }}</span>
-        </div>
         <span class="chip">{{ $user->isAdmin() ? 'Admin' : 'Pengguna' }}</span>
-        <div class="profile-sep"></div>
-        <dl class="profile-row mb-0">
-            <dt>{{ $user->isAdmin() ? 'Akun dibuat' : 'Bergabung' }}</dt>
-            <dd>{{ $user->created_at?->locale('id')->translatedFormat('j F Y') ?? '-' }}</dd>
-        </dl>
-        <dl class="profile-row mb-0">
-            <dt>{{ $user->isAdmin() ? 'Pengajuan diproses' : 'Total pengajuan' }}</dt>
-            <dd>{{ $bookingCount }} pengajuan</dd>
-        </dl>
     </section>
 
     <div class="profile-forms">
