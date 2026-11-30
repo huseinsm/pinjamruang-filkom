@@ -161,7 +161,7 @@
         <div class="field mb-4">
             <label for="surat" class="field-label">File surat</label>
             <label for="surat" class="surat-drop @error('surat') is-invalid @enderror" id="suratDrop">
-                <i class="bi bi-cloud-arrow-up surat-drop-ikon"></i>
+                <i class="bi bi-cloud-arrow-up surat-drop-ikon" id="suratIkon"></i>
                 <span class="t-label" id="suratNama">Pilih file atau seret ke sini</span>
                 <span class="t-small text-faint" id="suratInfo">PDF, DOC, atau DOCX · maks. 2 MB</span>
             </label>
@@ -266,6 +266,7 @@
         function tampilSurat() {
             const f = surat.files[0];
             drop.classList.toggle('terisi', !!f);
+            document.getElementById('suratIkon').className = 'bi surat-drop-ikon ' + (f ? 'bi-file-earmark-text' : 'bi-cloud-arrow-up');
             if (!f) { suratNama.textContent = 'Pilih file atau seret ke sini'; suratInfo.textContent = 'PDF, DOC, atau DOCX · maks. 2 MB'; suratInfo.style.color = ''; return; }
             const okFormat = /\.(pdf|docx?)$/i.test(f.name);
             suratNama.textContent = f.name;
