@@ -105,7 +105,7 @@
 
         <div class="row g-2" id="sesiList">
             @foreach ($sesi as $no => $s)
-                <div class="col-6 col-lg-3">
+                <div class="col-6 col-sm-4 col-lg-2">
                     <input type="radio" class="btn-check" name="sesi" id="sesi{{ $no }}" value="{{ $no }}"
                            data-sesi="{{ $no }}" data-selesai="{{ $s['selesai'] }}" {{ $awalSesi === (string) $no ? 'checked' : '' }}>
                     <label class="sesi-chip" for="sesi{{ $no }}">

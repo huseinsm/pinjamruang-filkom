@@ -146,7 +146,7 @@ class PengajuanTest extends TestCase
         $user = $this->makeUser();
         $room = $this->room();
 
-        // Sesi 1 (07.00–09.30) sudah lewat pada pukul 13.00
+        // Sesi 1 sudah lewat pada pukul 13.00 (berlaku untuk sesi lama maupun sesi per jam)
         $this->actingAs($user)->post('/pengajuan', $this->payload($room, [
             'tanggal' => now('Asia/Jakarta')->toDateString(),
             'sesi' => 1,
