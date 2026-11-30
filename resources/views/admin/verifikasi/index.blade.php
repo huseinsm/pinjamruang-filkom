@@ -15,6 +15,8 @@
     .status-option input{position:absolute;top:14px;right:14px;margin:0;}
     .status-option:has(input:checked){border-color:var(--pr-primary);box-shadow:0 0 0 1px var(--pr-primary);background:var(--pr-primary-soft);}
     .pill-manual{display:inline-flex;align-items:center;font-size:11px;line-height:16px;font-weight:600;background:#EFEEEA;color:var(--pr-muted);border-radius:999px;padding:1px 7px;}
+    .link-surat{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:600;color:var(--pr-primary);text-decoration:none;}
+    .link-surat:hover{text-decoration:underline;}
     .pill-bentrok{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:16px;font-weight:600;background:var(--pr-primary-soft);color:var(--pr-primary);border-radius:999px;padding:2px 8px;}
     .btn-tolak{background:var(--pr-rejected-bg);color:var(--pr-rejected-fg);border:0;font-weight:600;}
     .btn-tolak:hover{background:var(--pr-rejected-bg);color:var(--pr-rejected-fg);filter:brightness(.96);}
@@ -95,6 +97,7 @@
                         </td>
                         <td style="min-width:180px;">
                             {{ $b->keperluan }}
+                            <div class="mt-1">@include('admin.verifikasi._surat', ['booking' => $b])</div>
                             @php $diSlot = $slotPending[$b->room_id.'|'.$b->tanggal->toDateString().'|'.$b->sesi] ?? 0; @endphp
                             @if ($b->status === 'pending' && $diSlot > 1)
                                 <div class="mt-1"><span class="pill-bentrok"><i class="bi bi-people"></i> {{ $diSlot }} pengajuan di slot ini</span></div>
@@ -123,6 +126,7 @@
                             <button type="button" class="btn btn-secondary-pr btn-sm" data-bs-toggle="modal" data-bs-target="#modalStatus"
                                 data-url="{{ route('admin.verifications.update', $b) }}"
                                 data-status="{{ $b->status }}"
+                                data-surat="{{ $b->surat_path ? url('/pengajuan/'.$b->id.'/surat') : '' }}"
                                 data-ringkasan="{{ $b->nama_pemohon }} · {{ $b->room->kode }} · {{ $hariIndo[$b->tanggal->format('D')] }}, {{ $b->tanggal->format('j') }} {{ $bulanIndo[$b->tanggal->month] }} {{ $b->tanggal->format('Y') }} · Sesi {{ $b->sesi }}">
                                 Ubah
                             </button>
@@ -162,6 +166,7 @@
                 <div>
                     <h5 class="t-h3">Ubah Status Pengajuan</h5>
                     <p class="t-small text-muted-pr mb-0" id="modalRingkasan"></p>
+                    <a href="#" target="_blank" rel="noopener" class="link-surat mt-1" id="modalSurat" hidden><i class="bi bi-file-earmark-text"></i> Lihat surat permohonan</a>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
@@ -292,6 +297,9 @@
         const badge = document.getElementById('modalStatusSaatIni');
         document.getElementById('formStatus').action = btn.dataset.url;
         document.getElementById('modalRingkasan').textContent = btn.dataset.ringkasan;
+        const suratLink = document.getElementById('modalSurat');
+        suratLink.hidden = !btn.dataset.surat;
+        suratLink.href = btn.dataset.surat || '#';
         badge.textContent = map[btn.dataset.status][0];
         badge.className   = 'badge-status ' + map[btn.dataset.status][1];
         const radio = document.querySelector(`#modalStatus input[name="status"][value="${btn.dataset.status}"]`);
