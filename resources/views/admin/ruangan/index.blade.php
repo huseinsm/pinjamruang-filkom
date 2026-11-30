@@ -46,7 +46,7 @@
         ? $gedungList->slice(0, -1)->implode(', ') . ' dan ' . $gedungList->last()
         : $gedungList->first();
     $punyaFilter = request()->filled('q') || request()->filled('gedung') || request()->filled('lantai');
-    $pilihCepat  = collect(['F', 'G', 'A', 'Rinov'])->merge($gedungList)->unique()->values();
+    $pilihCepat  = collect(['F', 'G', 'A', 'RV'])->merge($gedungList)->unique()->values();
 @endphp
 
 <div class="page-head">

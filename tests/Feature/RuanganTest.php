@@ -29,7 +29,7 @@ class RuanganTest extends TestCase
     public function test_nama_ruangan_dibentuk_dari_gedung_lantai_dan_nomor(): void
     {
         $this->assertSame('F 2.4', $this->room('F', 2, 4)->kode);
-        $this->assertSame('Rinov 3.1', $this->room('Rinov', 3, 1)->nama);
+        $this->assertSame('RV 3.1', $this->room('RV', 3, 1)->nama);
     }
 
     public function test_admin_menambah_ruangan_tanpa_mengetik_nama(): void
