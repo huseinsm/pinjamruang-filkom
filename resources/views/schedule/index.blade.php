@@ -31,12 +31,34 @@
     .slot { display: flex; align-items: center; justify-content: center; gap: 5px; height: 36px; padding: 0 6px; border-radius: 8px;
         font-size: 12px; line-height: 20px; font-weight: 500; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .slot-open { background: #fff; border: 1px solid var(--pr-border-strong); color: var(--pr-approved-fg); }
-    .slot-open::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+    .slot-ket { display: inline-flex; align-items: center; gap: 5px; }
+    .slot-open .slot-ket::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+    .slot-sesi { display: none; }
     .slot-open:hover { background: var(--pr-approved-bg); border-color: var(--pr-approved-fg); color: var(--pr-approved-fg); }
     .slot-used { background: var(--pr-subtle); border: 1px solid transparent; color: var(--pr-muted); }
     .slot-past { background: var(--pr-bg); border: 1px dashed var(--pr-border); color: var(--pr-faint); }
     .sched-empty { padding: 48px 12px; text-align: center; color: var(--pr-muted); }
     .sched-note { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; line-height: 20px; color: var(--pr-faint); }
+
+    /* Mobile: satu kartu per ruangan, sesi tampil sebagai petak (tanpa geser horizontal) */
+    @media (max-width: 767.98px) {
+        .sched-meta { padding-inline: 4px; }
+        .sched-card { padding: 4px 16px 8px; overflow: visible; }
+        .sched-table { min-width: 0; }
+        .sched-head { display: none; }
+        .sched-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 16px 0; }
+        .sched-row > :first-child { grid-column: 1 / -1; position: static; padding: 0 0 4px; }
+        .sched-room-code { font-size: 15px; line-height: 22px; }
+        .slot { flex-direction: column; justify-content: center; gap: 2px; height: auto; min-height: 56px; padding: 8px 4px; white-space: normal; text-align: center; }
+        .slot-sesi { display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--pr-text); }
+        .slot-sesi small { display: block; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--pr-muted); }
+        .slot-ket { font-size: 11px; line-height: 14px; }
+        .slot-past .slot-sesi, .slot-past .slot-sesi small { color: var(--pr-faint); }
+        .sched-note { align-items: flex-start; }
+    }
+    @media (max-width: 379.98px) {
+        .sched-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
 </style>
 @endpush
 
@@ -119,11 +141,11 @@
                     @if ($c['status'] === 'tersedia')
                         <a class="slot slot-open"
                            href="{{ url('/pengajuan/buat') . '?' . http_build_query(['room_id' => $room->id, 'tanggal' => $tanggal->toDateString(), 'sesi' => $no]) }}"
-                           aria-label="Ajukan {{ $room->kode }} sesi {{ $no }}">Tersedia</a>
+                           aria-label="Ajukan {{ $room->kode }} sesi {{ $no }}"><span class="slot-sesi">Sesi {{ $no }}<small>{{ $s['mulai'] }}</small></span><span class="slot-ket">Tersedia</span></a>
                     @elseif ($c['status'] === 'terpakai')
-                        <div class="slot slot-used">Dipakai</div>
+                        <div class="slot slot-used"><span class="slot-sesi">Sesi {{ $no }}<small>{{ $s['mulai'] }}</small></span><span class="slot-ket">Dipakai</span></div>
                     @else
-                        <div class="slot slot-past">Lewat</div>
+                        <div class="slot slot-past"><span class="slot-sesi">Sesi {{ $no }}<small>{{ $s['mulai'] }}</small></span><span class="slot-ket">Lewat</span></div>
                     @endif
                 @endforeach
             </div>
