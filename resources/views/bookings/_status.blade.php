@@ -1,4 +1,1 @@
-@php
-    $labels = ['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'];
-@endphp
-<span class="badge-status badge-{{ $status }}">{{ $labels[$status] ?? ucfirst($status) }}</span>
+<span class="badge-status badge-{{ $status }}">{{ \App\Models\Booking::STATUS_LABEL[$status] ?? ucfirst($status) }}</span>

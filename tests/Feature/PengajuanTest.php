@@ -25,7 +25,6 @@ class PengajuanTest extends TestCase
         return UploadedFile::fake()->create($nama, $kb, $mime);
     }
 
-    // Data untuk Booking::create langsung (tanpa file)
     private function data(Room $room, array $ubah = []): array
     {
         return array_merge([
@@ -146,7 +145,6 @@ class PengajuanTest extends TestCase
         $user = $this->makeUser();
         $room = $this->room();
 
-        // Sesi 1 sudah lewat pada pukul 13.00 (berlaku untuk sesi lama maupun sesi per jam)
         $this->actingAs($user)->post('/pengajuan', $this->payload($room, [
             'tanggal' => now('Asia/Jakarta')->toDateString(),
             'sesi' => [1],
@@ -239,7 +237,6 @@ class PengajuanTest extends TestCase
         $this->assertNotNull($rows->first()->grup);
         $this->assertCount(1, $rows->pluck('surat_path')->unique());
 
-        // Pengajuan Saya menampilkannya sebagai satu baris
         $this->actingAs($user)->get('/pengajuan')
             ->assertSee(\App\Support\Sesi::ringkas([2, 3, 4]))
             ->assertViewHas('counts', fn ($c) => $c['all'] === 1 && $c['pending'] === 1);

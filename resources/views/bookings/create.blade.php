@@ -55,7 +55,6 @@
         @csrf
         <input type="hidden" name="room_id" id="room_id" value="{{ $awalRoom }}">
 
-        {{-- 1. Ruangan --}}
         <div class="ajukan-section">
             <span class="ajukan-step">1</span>
             <div>
@@ -85,7 +84,6 @@
 
         <hr class="ajukan-divider">
 
-        {{-- 2. Waktu --}}
         <div class="ajukan-section">
             <span class="ajukan-step">2</span>
             <div>
@@ -122,7 +120,6 @@
 
         <hr class="ajukan-divider">
 
-        {{-- 3. Kegiatan --}}
         <div class="ajukan-section">
             <span class="ajukan-step">3</span>
             <div>
@@ -140,7 +137,6 @@
 
         <hr class="ajukan-divider">
 
-        {{-- 4. Surat Pengajuan --}}
         <div class="ajukan-section">
             <span class="ajukan-step">4</span>
             <div>
@@ -190,9 +186,9 @@
 <script>
     (function () {
         const rooms = @json($rooms);
-        const taken = @json($taken); // { room_id: { 'YYYY-MM-DD': [sesi, ...] } }
+        const taken = @json($taken);
         const today = @json($today);
-        const jamSekarang = @json($jamSekarang); // "HH.mm", Asia/Jakarta
+        const jamSekarang = @json($jamSekarang);
         const awalRoom = @json($awalRoom);
 
         const gedung = document.getElementById('gedung');
@@ -222,7 +218,6 @@
             if (selected) lantai.value = String(selected);
         }
 
-        // Nomor ruangan (angka) + gedung + lantai → room_id, sama seperti Kelola Ruangan
         function resolveRoom() {
             nomor.disabled = !lantai.value;
             const r = rooms.find(r => r.gedung === gedung.value && String(r.lantai) === String(lantai.value) && String(r.ruangan) === String(nomor.value));
@@ -241,7 +236,6 @@
             refreshSesi();
         }
 
-        // Tandai sesi yang Terpakai (sudah disetujui) atau Lewat (hari ini, jam sudah lewat)
         function refreshSesi() {
             const busy = ((taken[roomId.value] || {})[tanggal.value]) || [];
             chips.forEach(chip => {
@@ -253,7 +247,6 @@
                     terpakai ? 'Dipakai' : lewat ? 'Lewat' : (chip.checked ? 'Dipilih' : 'Tersedia');
             });
 
-            // Ringkasan sesi terpilih, contoh "3 sesi dipilih: Sesi 3–5 · 09.00–12.00"
             const dipilih = [...chips].filter(c => c.checked).map(c => Number(c.dataset.sesi)).sort((a, b) => a - b);
             if (!dipilih.length) { ringkas.textContent = ''; return; }
             const urut = dipilih.every((n, i) => i === 0 || n === dipilih[i - 1] + 1);
@@ -271,7 +264,6 @@
         tanggal.addEventListener('change', refreshSesi);
         chips.forEach(c => c.addEventListener('change', refreshSesi));
 
-        // Unggah surat: tampilkan nama file terpilih, dukung seret-lepas, cek ukuran & format di sisi klien
         const surat = document.getElementById('surat');
         const drop = document.getElementById('suratDrop');
         const suratNama = document.getElementById('suratNama');
@@ -294,7 +286,6 @@
         ['dragleave', 'drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('drag'); }));
         drop.addEventListener('drop', ev => { if (ev.dataTransfer.files.length) { surat.files = ev.dataTransfer.files; tampilSurat(); } });
 
-        // Isi awal: dari old() saat validasi gagal, atau dari tautan Jadwal Ruangan
         const current = awalRoom ? rooms.find(r => String(r.id) === String(awalRoom)) : null;
         loadGedung(current ? current.gedung : null);
         loadLantai(current ? current.lantai : null);

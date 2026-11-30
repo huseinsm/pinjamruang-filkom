@@ -9,7 +9,6 @@ class RoomSeeder extends Seeder
 {
     public function run(): void
     {
-        // [gedung, lantai, nomor ruangan, kapasitas] -> tampil sebagai "F 4.5"
         $rooms = [
             ['A', 1, 4, 40],
             ['F', 2, 4, 48],

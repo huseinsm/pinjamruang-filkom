@@ -20,7 +20,6 @@ class VerificationController extends Controller
     {
         $now = now();
 
-        // Sesuai Figma: menunggu (total), disetujui hari ini, ditolak minggu ini, total ruangan
         $stats = [
             'pending'  => Booking::where('status', 'pending')->count(),
             'approved' => Booking::where('status', 'approved')->whereDate('updated_at', $now->toDateString())->count(),
@@ -30,8 +29,7 @@ class VerificationController extends Controller
             'gedung'   => Room::distinct()->count('gedung'),
         ];
 
-        // Antrean: pengajuan yang masih menunggu, jadwal terdekat lebih dulu
-        $queue = $this->kelompokkan(
+        $queue = Booking::kelompokkan(
             Booking::with('user', 'room')->where('status', 'pending')
                 ->orderBy('tanggal')->orderBy('sesi')->limit(60)->get()
         )->take(8);
@@ -71,23 +69,19 @@ class VerificationController extends Controller
             });
         }
 
-        // Tab Menunggu: jadwal terdekat dulu (antrean). Tab lain: terbaru dulu.
         if ($tab === 'menunggu') {
             $query->orderBy('tanggal')->orderBy('sesi')->orderBy('created_at');
         } else {
             $query->orderBy('tanggal', 'desc')->orderBy('sesi');
         }
 
-        // Satu pengajuan bisa berisi beberapa sesi (baris dengan grup sama) -> satu baris di tabel
-        $grup = $this->kelompokkan($query->get());
+        $grup = Booking::kelompokkan($query->get());
         $page = LengthAwarePaginator::resolveCurrentPage();
         $bookings = new LengthAwarePaginator(
             $grup->forPage($page, 8)->values(), $grup->count(), 8, $page,
             ['path' => $request->url(), 'query' => $request->query()]
         );
 
-        // Jumlah pengajuan menunggu per slot (ruangan + tanggal + sesi) untuk penanda bentrok
-        // ("2 pengajuan di slot ini"); untuk pengajuan beberapa sesi dipakai nilai terbesar.
         $slotPending = Booking::where('status', 'pending')
             ->whereIn('room_id', $bookings->getCollection()->pluck('room_id')->unique())
             ->selectRaw('room_id, tanggal, sesi, count(*) as total')
@@ -100,7 +94,7 @@ class VerificationController extends Controller
                 ->max();
         }
 
-        $semua = $this->kelompokkan(Booking::get())
+        $semua = Booking::kelompokkan(Booking::get())
             ->countBy('status');
         $counts = [
             'menunggu'  => (int) ($semua['pending'] ?? 0),
@@ -175,7 +169,6 @@ class VerificationController extends Controller
                 return back()->withErrors(['sesi' => 'Sesi '.$terpakai->implode(', ').' sudah terpakai. Pilih sesi atau ruangan lain.'])->withInput();
             }
 
-            // Kolom grup ditambahkan oleh fitur Pengajuan (beberapa sesi per pengajuan)
             $grup = Schema::hasColumn('bookings', 'grup') ? (string) Str::uuid() : null;
             $ids = [];
             foreach ($daftarSesi as $n) {
@@ -201,7 +194,7 @@ class VerificationController extends Controller
             }
 
             return redirect()->route('admin.verifications.index', ['status' => 'disetujui'])
-                ->with('success', "Slot {$room->kode} ".Sesi::ringkas($daftarSesi).' ('.$this->tanggalIndo($booking->tanggal).") ditandai terpakai untuk {$data['nama_peminjam']}.");
+                ->with('success', "Slot {$room->kode} ".Sesi::ringkas($daftarSesi).' ('.$booking->tanggal_label.") ditandai terpakai untuk {$data['nama_peminjam']}.");
         });
     }
 
@@ -247,7 +240,6 @@ class VerificationController extends Controller
             ->exists();
     }
 
-    // Tolak pengajuan lain yang masih menunggu di slot ini, termasuk semua sesi lain dalam pengajuan tersebut
     private function tolakPendingLain(int $roomId, $tanggal, int $sesi, array $kecuali): void
     {
         $lain = Booking::where('room_id', $roomId)
@@ -264,8 +256,6 @@ class VerificationController extends Controller
         }
     }
 
-    // Semua baris booking dalam satu pengajuan (grup sama), atau baris itu sendiri
-    // Hapus satu pengajuan (semua sesi dalam grupnya) secara permanen
     public function destroy(Booking $booking)
     {
         $nama = $booking->nama_pemohon;
@@ -274,18 +264,16 @@ class VerificationController extends Controller
         return back()->with('success', "Pengajuan atas nama {$nama} berhasil dihapus.");
     }
 
-    // Hapus semua pengajuan dengan status disetujui atau ditolak
     public function destroyStatus(string $status)
     {
         $rows = Booking::where('status', $this->mapStatus($status))->get();
-        $jumlah = $this->kelompokkan($rows)->count();
+        $jumlah = Booking::kelompokkan($rows)->count();
         $this->hapus($rows);
 
         return redirect()->route('admin.verifications.index', ['status' => $status])
             ->with('success', "{$jumlah} pengajuan {$status} berhasil dihapus.");
     }
 
-    // Hapus baris booking beserta file surat yang tidak dipakai pengajuan lain
     private function hapus(Collection $rows): void
     {
         $surat = $rows->pluck('surat_path')->filter()->unique();
@@ -306,30 +294,8 @@ class VerificationController extends Controller
             : collect([$booking]);
     }
 
-    // Gabungkan baris satu pengajuan menjadi satu model untuk tampilan (sesi diringkas)
-    private function kelompokkan(Collection $rows): Collection
-    {
-        return $rows->groupBy(fn (Booking $b) => $b->grup ?: 'id-'.$b->id)
-            ->map(function (Collection $g) {
-                $first = $g->sortBy('sesi')->first();
-                $first->daftar_sesi = $g->pluck('sesi')->map(fn ($n) => (int) $n)->sort()->values();
-                $first->label_sesi = Sesi::ringkas($first->daftar_sesi);
-
-                return $first;
-            })
-            ->values();
-    }
-
     private function mapStatus(string $tab): string
     {
         return ['menunggu' => 'pending', 'disetujui' => 'approved', 'ditolak' => 'rejected'][$tab];
-    }
-
-    private function tanggalIndo($tanggal): string
-    {
-        $hari  = ['Mon'=>'Sen','Tue'=>'Sel','Wed'=>'Rab','Thu'=>'Kam','Fri'=>'Jum','Sat'=>'Sab','Sun'=>'Min'];
-        $bulan = [1=>'Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-
-        return $hari[$tanggal->format('D')] . ', ' . $tanggal->format('j') . ' ' . $bulan[$tanggal->month] . ' ' . $tanggal->format('Y');
     }
 }

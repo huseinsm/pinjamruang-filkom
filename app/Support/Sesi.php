@@ -2,10 +2,6 @@
 
 namespace App\Support;
 
-// Label ringkas untuk satu atau beberapa sesi dalam satu pengajuan.
-// [3]       -> "Sesi 3 · 09.00–10.00"
-// [3, 4, 5] -> "Sesi 3–5 · 09.00–12.00"
-// [3, 5]    -> "Sesi 3, 5 · 09.00–10.00, 11.00–12.00"
 class Sesi
 {
     public static function ringkas(iterable $nomor): string

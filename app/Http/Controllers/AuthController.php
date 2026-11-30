@@ -12,10 +12,8 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-// Login, register, logout — Husein (HSM)
 class AuthController extends Controller
 {
-    // Maksimal percobaan login gagal per menit (per email + IP).
     private const MAX_ATTEMPTS = 5;
 
     public function showLogin(): View
@@ -53,7 +51,6 @@ class AuthController extends Controller
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
 
-        // Admin ke /admin, user ke /beranda.
         return redirect()->intended(self::homeFor($request->user()));
     }
 
@@ -80,7 +77,6 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
-        // 'role' tidak ada di $fillable, jadi akun baru selalu memakai default 'user'.
         $user = User::create($data);
 
         Auth::login($user);
@@ -98,9 +94,6 @@ class AuthController extends Controller
         return redirect()->route('landing')->with('success', 'Kamu sudah keluar.');
     }
 
-    // Halaman awal sesuai role: admin → /admin (admin.dashboard), user → /beranda (home).
-    // Selama route itu belum dibuat anggota lain, sementara diarahkan ke /profil agar tidak 404.
-    // Dipakai juga oleh middleware guest (bootstrap/app.php) dan tombol di navbar landing.
     public static function homeFor(?User $user): string
     {
         $route = $user?->isAdmin() ? 'admin.dashboard' : 'home';

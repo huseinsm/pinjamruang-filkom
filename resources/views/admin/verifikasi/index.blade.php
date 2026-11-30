@@ -3,21 +3,10 @@
 
 @push('styles')
 <style>
-    .pr-tabs{display:flex;gap:4px;border-bottom:1px solid var(--pr-border);flex-wrap:wrap;}
-    .pr-tabs a{padding:10px 14px;font-size:13px;line-height:20px;font-weight:500;color:var(--pr-muted);text-decoration:none;border-bottom:2px solid transparent;display:inline-flex;align-items:center;gap:8px;}
-    .pr-tabs a.active{color:var(--pr-primary);border-bottom-color:var(--pr-primary);font-weight:600;}
-    .pr-tabs .count{background:var(--pr-subtle);border-radius:999px;padding:1px 8px;font-size:11px;line-height:16px;font-weight:600;}
-    .pr-tabs a.active .count{background:var(--pr-primary-soft);color:var(--pr-primary);}
-    .pr-table thead th{background:var(--pr-subtle);color:var(--pr-muted);font-size:11px;line-height:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:10px 12px;border:0;}
-    .pr-table tbody td{padding:14px 12px;border-color:var(--pr-border);vertical-align:middle;font-size:13px;line-height:20px;}
     .pr-table tbody td:nth-child(2),.pr-table tbody td:nth-child(3){white-space:nowrap;}
-    .pr-table tbody tr:last-child td{border-bottom:0;}
     .status-option{position:relative;display:flex;flex-direction:column;gap:2px;border:1px solid var(--pr-border-strong);border-radius:12px;padding:14px 40px 14px 16px;cursor:pointer;background:#fff;height:100%;}
     .status-option input{position:absolute;top:14px;right:14px;margin:0;}
     .status-option:has(input:checked){border-color:var(--pr-primary);box-shadow:0 0 0 1px var(--pr-primary);background:var(--pr-primary-soft);}
-    .pill-manual{display:inline-flex;align-items:center;font-size:11px;line-height:16px;font-weight:600;background:#EFEEEA;color:var(--pr-muted);border-radius:999px;padding:1px 7px;white-space:nowrap;}
-    .link-surat{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:600;color:var(--pr-primary);text-decoration:none;}
-    .link-surat:hover{text-decoration:underline;}
     .tabel-verifikasi thead th{padding:12px 20px;}
     .tabel-verifikasi tbody td{padding:16px 20px;}
     .tabel-verifikasi .avatar{display:inline-flex !important;}
@@ -56,9 +45,6 @@
 
 @section('content')
 @php
-    $hariIndo  = ['Mon'=>'Sen','Tue'=>'Sel','Wed'=>'Rab','Thu'=>'Kam','Fri'=>'Jum','Sat'=>'Sab','Sun'=>'Min'];
-    $bulanIndo = [1=>'Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-    $labelStatus = ['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'];
     $antrean = $tab === 'menunggu'; // tab Menunggu: aksi Tolak/Terima langsung (Figma)
     $urlTab = fn (string $t) => url('/admin/verifikasi?status=' . $t . ($search !== '' ? '&q=' . urlencode($search) : ''));
 @endphp
@@ -109,7 +95,7 @@
             <tbody>
                 @forelse ($bookings as $b)
                     @php
-                        $tglLabel = $hariIndo[$b->tanggal->format('D')].', '.$b->tanggal->format('j').' '.$bulanIndo[$b->tanggal->month].' '.$b->tanggal->format('Y');
+                        $tglLabel = $b->tanggal_label;
                         $waktu = $antrean ? $b->created_at : $b->updated_at;
                     @endphp
                     <tr>
@@ -131,7 +117,7 @@
                             <div class="t-small text-muted-pr">Gedung {{ $b->room->gedung }} · Lt {{ $b->room->lantai }}</div>
                         </td>
                         @if ($tampilStatus)
-                            <td><span class="badge-status badge-{{ $b->status }}">{{ $labelStatus[$b->status] }}</span></td>
+                            <td><span class="badge-status badge-{{ $b->status }}">{{ $b->label_status }}</span></td>
                         @endif
                         <td class="text-end">
                             <div class="aksi-baris">
@@ -168,7 +154,6 @@
                                 @endif
                             </div>
 
-                            {{-- Isi modal detail untuk baris ini --}}
                             <template id="detail-{{ $b->id }}">
                                 <dl class="detail-list">
                                     <dt>Pemohon</dt>
@@ -199,10 +184,10 @@
                                         <div class="mt-1">@include('admin.verifikasi._surat', ['booking' => $b])</div>
                                     </dd>
                                     <dt>{{ $antrean ? 'Diajukan' : 'Diproses' }}</dt>
-                                    <dd>{{ $waktu->format('j') }} {{ $bulanIndo[$waktu->month] }} {{ $waktu->format('Y') }}, {{ $waktu->format('H.i') }}</dd>
+                                    <dd>{{ \App\Models\Booking::tanggalPendek($waktu) }} {{ $waktu->format('Y') }}, {{ $waktu->format('H.i') }}</dd>
                                     @unless ($antrean)
                                         <dt>Status</dt>
-                                        <dd><span class="badge-status badge-{{ $b->status }}">{{ $labelStatus[$b->status] }}</span></dd>
+                                        <dd><span class="badge-status badge-{{ $b->status }}">{{ $b->label_status }}</span></dd>
                                     @endunless
                                 </dl>
                                 <div class="detail-aksi">
@@ -238,7 +223,6 @@
     </div>
 </div>
 
-{{-- Modal konfirmasi hapus (satu pengajuan atau semua) --}}
 <div class="modal fade" id="modalHapus" tabindex="-1" aria-labelledby="modalHapusJudul" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form method="POST" id="formHapus" class="modal-content" style="border:0;border-radius:16px;">
@@ -260,7 +244,6 @@
     </div>
 </div>
 
-{{-- Modal Detail Pengajuan (isi diambil dari template baris yang dipilih) --}}
 <div class="modal fade" id="modalDetail" tabindex="-1" aria-labelledby="modalDetailJudul" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content" style="border:0;border-radius:16px;">
@@ -286,7 +269,6 @@
     {{ $bookings->links('pagination::bootstrap-5') }}
 </div>
 
-{{-- Modal Ubah Status --}}
 <div class="modal fade" id="modalStatus" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form method="POST" id="formStatus" class="modal-content" style="border:0;border-radius:16px;">
@@ -332,7 +314,6 @@
     </div>
 </div>
 
-{{-- Modal Catat Peminjaman Manual --}}
 <div class="modal fade" id="modalManual" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <form method="POST" action="{{ route('admin.verifications.manual') }}" class="modal-content" style="border:0;border-radius:16px;">
@@ -499,7 +480,7 @@
                     const r = document.querySelector(`#modalManual input[name="sesi[]"][value="${n}"]`);
                     if (r) { r.disabled = true; r.checked = false; r.closest('.status-option').classList.add('terpakai'); }
                 });
-            } catch (e) { /* jaringan gagal: biarkan semua sesi aktif */ }
+            } catch (e) {}
         }
         const refresh = () => { pratinjau(); cekTerpakai(); };
 

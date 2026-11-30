@@ -4,7 +4,6 @@
     @include('partials.head')
 </head>
 <body>
-    {{-- Layout user — Navbar/User (desktop) & Topbar/Mobile (User) --}}
     @php
         $navItems = [
             ['url' => url('/beranda'),        'label' => 'Beranda',           'active' => request()->is('beranda')],
@@ -25,7 +24,6 @@
                 </nav>
             </div>
 
-            {{-- Desktop: chip pengguna + dropdown --}}
             <div class="dropdown d-none d-lg-block">
                 <button class="pr-user-chip {{ $onProfile ? 'active' : '' }}" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     @include('partials.avatar', ['user' => auth()->user()])
@@ -46,7 +44,6 @@
                 </ul>
             </div>
 
-            {{-- Mobile: avatar (ke profil) + tombol menu --}}
             <div class="d-flex d-lg-none align-items-center gap-2">
                 <a href="{{ route('profile.edit') }}" aria-label="Profil">@include('partials.avatar', ['user' => auth()->user()])</a>
                 <button class="pr-icon-btn" type="button" data-bs-toggle="collapse" data-bs-target="#menuUser" aria-controls="menuUser" aria-expanded="false" aria-label="Buka menu">

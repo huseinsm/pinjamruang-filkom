@@ -4,7 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Satu pengajuan bisa berisi beberapa sesi: tiap sesi satu baris booking dengan kode grup yang sama.
 return new class extends Migration
 {
     public function up(): void

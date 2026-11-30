@@ -1,4 +1,3 @@
-{{-- Ikon garis dari Figma (warna mengikuti currentColor). Pakai: @include('partials.icon', ['name' => 'door', 'size' => 18]) --}}
 @php($size = $size ?? ($name === 'menu' ? 20 : 18))
 @switch($name)
     @case('door')

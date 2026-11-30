@@ -4,7 +4,6 @@
     @include('partials.head')
 </head>
 <body>
-    {{-- Layout Login & Register: panel brand gelap (600px) + form 400px rata tengah horizontal & vertikal --}}
     <div class="auth-shell">
         <aside class="auth-brand">
             @include('partials.logo', ['tone' => 'light'])

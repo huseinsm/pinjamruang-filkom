@@ -8,12 +8,10 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
-// Fitur auth & profil — Husein (HSM)
 class AuthTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Tujuan redirect setelah login: route milik anggota lain jika sudah ada, kalau belum ke /profil.
     private function home(string $routeName): string
     {
         return Route::has($routeName) ? route($routeName) : route('profile.edit');
@@ -46,7 +44,7 @@ class AuthTest extends TestCase
             'email' => 'budi@student.ub.ac.id',
             'password' => 'password1',
             'password_confirmation' => 'password1',
-            'role' => 'admin', // harus diabaikan
+            'role' => 'admin',
         ])->assertRedirect($this->home('home'));
 
         $user = User::where('email', 'budi@student.ub.ac.id')->firstOrFail();

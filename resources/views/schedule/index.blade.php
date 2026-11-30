@@ -17,10 +17,8 @@
     .lg-past { background: var(--pr-bg); border: 1px dashed var(--pr-border-strong); }
 
     .sched-card { padding: 8px 0 12px; overflow-x: auto; }
-    /* 11 sesi per jam: kolom ringkas, kolom ruangan menempel saat tabel digeser horizontal */
     .sched-table { min-width: calc(228px + var(--n, 11) * 106px); }
     .sched-row { display: grid; grid-template-columns: 200px repeat(var(--n, 11), minmax(96px, 1fr)); gap: 10px; column-gap: 10px; align-items: center; padding: 10px 20px 10px 0; border-bottom: 1px solid var(--pr-border); }
-    /* Kolom ruangan menempel di kiri: latar menutup sampai tepi kartu dan celah kolom agar sesi tidak tembus */
     .sched-row > :first-child { position: sticky; left: 0; z-index: 2; background: var(--pr-surface); align-self: stretch; display: flex; flex-direction: column; justify-content: center;
         margin-block: -10px; padding: 10px 12px 10px 20px; border-right: 1px solid var(--pr-border); }
     .sched-row > :nth-child(2) { margin-left: 8px; }
@@ -44,7 +42,6 @@
     .sched-empty { padding: 48px 12px; text-align: center; color: var(--pr-muted); }
     .sched-note { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; line-height: 20px; color: var(--pr-faint); }
 
-    /* Mobile: satu kartu per ruangan, sesi tampil sebagai petak (tanpa geser horizontal) */
     @media (max-width: 767.98px) {
         .page-head { flex-direction: column; align-items: stretch; gap: 16px; }
         .page-head .btn { width: 100%; }
@@ -80,7 +77,6 @@
     @endunless
 </div>
 
-{{-- Filter --}}
 <form method="GET" action="{{ route($ruteJadwal) }}" class="pr-card sched-filter">
     <div class="sched-filter-row">
         <div class="field">
@@ -107,7 +103,6 @@
         </div>
         <div class="field">
             <label class="field-label" for="fRuang">Ruang</label>
-            {{-- Isian nomor ruangan (angka); aktif setelah gedung & lantai dipilih, kosong = semua ruang --}}
             <input type="number" id="fRuang" name="ruang" min="1" step="1" inputmode="numeric" class="form-control"
                    value="{{ $ruang }}" placeholder="{{ $bisaPilihRuang ? 'Semua ruang' : 'Pilih gedung & lantai dulu' }}"
                    onchange="this.form.submit()" @disabled(! $bisaPilihRuang)>
@@ -116,7 +111,6 @@
     </div>
 </form>
 
-{{-- Legenda --}}
 <div class="sched-meta">
     <div class="sched-legend">
         <span><i class="lg-open"></i>Tersedia</span>
@@ -126,7 +120,6 @@
     <div>{{ $tanggalLabel }} &middot; Menampilkan {{ $rooms->count() }} ruangan</div>
 </div>
 
-{{-- Grid jadwal --}}
 <div class="pr-card sched-card">
     <div class="sched-table" style="--n: {{ count($sesi) }}">
         <div class="sched-row sched-head">
@@ -177,4 +170,3 @@
     @endif
 </div>
 @endsection
-

@@ -3,21 +3,13 @@
 
 @push('styles')
 <style>
-    .pr-table thead th{background:var(--pr-subtle);color:var(--pr-muted);font-size:11px;line-height:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:10px 16px;border:0;}
-    .pr-table tbody td{padding:14px 16px;border-color:var(--pr-border);vertical-align:middle;font-size:13px;line-height:20px;}
     .pr-table tbody td:nth-child(2),.pr-table tbody td:nth-child(3){white-space:nowrap;}
-    .pr-table tbody tr:last-child td{border-bottom:0;}
-    .pill-manual{display:inline-flex;align-items:center;font-size:11px;line-height:16px;font-weight:600;background:#EFEEEA;color:var(--pr-muted);border-radius:999px;padding:1px 7px;white-space:nowrap;}
-    .link-surat{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:600;color:var(--pr-primary);text-decoration:none;}
-    .link-surat:hover{text-decoration:underline;}
     .stat-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;}
 </style>
 @endpush
 
 @section('content')
 @php
-    $hariIndo  = ['Mon'=>'Sen','Tue'=>'Sel','Wed'=>'Rab','Thu'=>'Kam','Fri'=>'Jum','Sat'=>'Sab','Sun'=>'Min'];
-    $bulanIndo = [1=>'Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
     $kartu = [
         ['Menunggu verifikasi', $stats['pending'],  'Perlu ditinjau',                 'var(--pr-pending-fg)'],
         ['Disetujui hari ini',  $stats['approved'], 'Hari ini',                       'var(--pr-approved-fg)'],
@@ -64,7 +56,7 @@
                             @endif
                         </td>
                         <td><div class="t-label">{{ $b->room->kode }}</div><div class="t-small text-muted-pr">Gedung {{ $b->room->gedung }} · Lt {{ $b->room->lantai }}</div></td>
-                        <td><div class="t-label">{{ $hariIndo[$b->tanggal->format('D')] }}, {{ $b->tanggal->format('j') }} {{ $bulanIndo[$b->tanggal->month] }} {{ $b->tanggal->format('Y') }}</div><div class="t-small text-muted-pr">{{ $b->label_sesi }}</div></td>
+                        <td><div class="t-label">{{ $b->tanggal_label }}</div><div class="t-small text-muted-pr">{{ $b->label_sesi }}</div></td>
                         <td>{{ $b->keperluan }}<div class="mt-1">@include('admin.verifikasi._surat', ['booking' => $b])</div></td>
                         <td class="text-end"><a href="{{ route('admin.verifications.index', ['status' => 'menunggu']) }}" class="btn btn-secondary-pr btn-sm">Tinjau</a></td>
                     </tr>

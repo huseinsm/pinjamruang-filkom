@@ -7,7 +7,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-// Nama ruangan = gedung + lantai + nomor, mis. "F 2.4" = gedung F, lantai 2, ruangan nomor 4
 class RuanganTest extends TestCase
 {
     use RefreshDatabase;
@@ -85,12 +84,10 @@ class RuanganTest extends TestCase
         $this->room('G', 2, 1);
         $user = $this->makeUser('user');
 
-        // Belum pilih gedung & lantai: isian Ruang nonaktif dan diabaikan
         $this->actingAs($user)->get(route('schedule.index', ['ruang' => 1]))
             ->assertOk()->assertSee('type="number" id="fRuang"', false)->assertSee('Pilih gedung &amp; lantai dulu', false)
             ->assertSee('F 3.1')->assertSee('F 3.2')->assertSee('G 2.1');
 
-        // Gedung F lantai 3, ruang 1
         $this->actingAs($user)->get(route('schedule.index', ['gedung' => 'F', 'lantai' => 3, 'ruang' => 1]))
             ->assertOk()->assertSee('F 3.1')->assertDontSee('F 3.2')->assertDontSee('G 2.1');
     }

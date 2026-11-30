@@ -9,7 +9,6 @@ use Illuminate\Validation\Rule;
 
 class RoomController extends Controller
 {
-    // READ: daftar + cari (nama "F 4.5" / nomor / gedung) + filter gedung & lantai
     public function index(Request $request)
     {
         $rooms = Room::query()
@@ -18,10 +17,8 @@ class RoomController extends Controller
                 $q = trim($request->input('q'));
 
                 if (ctype_digit($q)) {
-                    // angka saja -> nomor ruangan
                     $query->where('ruangan', (int) $q);
                 } elseif (preg_match('/^(\D+?)\s*(\d+)\.(\d+)$/u', $q, $m)) {
-                    // nama lengkap, mis. "F 4.5", "F4.5", "RV 3.1"
                     $query->where('gedung', trim($m[1]))->where('lantai', (int) $m[2])->where('ruangan', (int) $m[3]);
                 } else {
                     $query->where('gedung', 'like', "%{$q}%");
@@ -40,7 +37,6 @@ class RoomController extends Controller
         return view('admin.ruangan.index', compact('rooms', 'gedungList', 'lantaiList', 'total'));
     }
 
-    // Form tambah/ubah memakai modal, jadi create & edit diarahkan ke daftar
     public function create(): RedirectResponse
     {
         return redirect()->route('admin.ruangan.index');
@@ -51,7 +47,6 @@ class RoomController extends Controller
         return redirect()->route('admin.ruangan.index');
     }
 
-    // CREATE
     public function store(Request $request): RedirectResponse
     {
         $room = Room::create($this->validated($request));
@@ -60,7 +55,6 @@ class RoomController extends Controller
             ->with('success', "Ruangan {$room->nama} berhasil ditambahkan.");
     }
 
-    // UPDATE
     public function update(Request $request, Room $room): RedirectResponse
     {
         $room->update($this->validated($request, $room));
@@ -69,7 +63,6 @@ class RoomController extends Controller
             ->with('success', "Ruangan {$room->nama} berhasil diperbarui.");
     }
 
-    // DELETE (pengajuan milik ruangan ini ikut terhapus karena cascadeOnDelete)
     public function destroy(Room $room): RedirectResponse
     {
         $nama = $room->nama;
@@ -87,9 +80,7 @@ class RoomController extends Controller
             'gedung'    => ['required', 'string', 'max:30'],
             'lantai'    => ['required', 'integer', 'min:1', 'max:20'],
             'ruangan'   => [
-                // tanpa batas khusus; 65535 hanya batas tipe kolom (unsignedSmallInteger)
                 'required', 'integer', 'min:1', 'max:65535',
-                // nomor ruangan unik per gedung + lantai (sesuai unique di migration)
                 Rule::unique('rooms', 'ruangan')
                     ->where(fn ($q) => $q->where('gedung', $request->input('gedung'))
                         ->where('lantai', $request->input('lantai')))

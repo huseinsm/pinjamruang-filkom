@@ -2,7 +2,6 @@
 @section('title', 'PinjamRuang FILKOM — Peminjaman Ruang FILKOM UB')
 
 @section('content')
-{{-- Desktop / Landing & Mobile / Landing — Husein (HSM) --}}
 <section class="pr-container hero">
     <div class="hero-copy">
         <span class="hero-badge"><span><span class="d-none d-lg-inline">Fakultas Ilmu Komputer</span><span class="d-lg-none">FILKOM</span> · Universitas Brawijaya</span></span>

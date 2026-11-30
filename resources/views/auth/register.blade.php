@@ -4,7 +4,6 @@
 @section('brand_text', 'Akun baru otomatis terdaftar sebagai pengguna.')
 
 @section('content')
-{{-- Desktop / Register & Mobile / Register — Husein (HSM) --}}
 <div class="auth-head">
     <h2 class="t-h1">Buat akun</h2>
     <p class="t-body"><span class="d-none d-lg-inline">Isi data diri dengan email kampus.</span><span class="d-lg-none">Gunakan email kampus.</span></p>

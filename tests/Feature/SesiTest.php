@@ -7,7 +7,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-// Sesi peminjaman per jam: 07.00–18.00 = 11 sesi (config/sesi.php)
 class SesiTest extends TestCase
 {
     use RefreshDatabase;

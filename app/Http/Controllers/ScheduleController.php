@@ -12,7 +12,6 @@ class ScheduleController extends Controller
 
     public function index(Request $request)
     {
-        // Admin memakai halaman jadwal di panel admin (layout admin, tanpa tombol ajukan)
         $panelAdmin = $request->routeIs('admin.*');
         if (! $panelAdmin && $request->user()?->isAdmin()) {
             return redirect()->route('admin.jadwal', $request->query());
@@ -22,12 +21,10 @@ class ScheduleController extends Controller
         $tanggal = $this->parseTanggal($request->query('tanggal'), $sekarang);
         $sesi = config('sesi');
 
-        // Filter Ruang = isian nomor (angka bebas), hanya berlaku jika gedung & lantai sudah dipilih
         $bisaPilihRuang = $request->filled('gedung') && $request->filled('lantai');
         $nilaiRuang = (string) $request->query('ruang');
         $ruang = $bisaPilihRuang && ctype_digit($nilaiRuang) && (int) $nilaiRuang > 0 ? (int) $nilaiRuang : null;
 
-        // Hanya pengajuan berstatus approved pada tanggal terpilih
         $rooms = Room::query()
             ->with(['bookings' => fn ($q) => $q
                 ->where('status', 'approved')
@@ -38,7 +35,6 @@ class ScheduleController extends Controller
             ->orderBy('gedung')->orderBy('lantai')->orderBy('ruangan')
             ->get();
 
-        // $slots[room_id][no_sesi] = ['status' => terpakai|lewat|tersedia, 'label' => ...]
         $slots = [];
         foreach ($rooms as $room) {
             $booking = $room->bookings->keyBy('sesi');
@@ -56,7 +52,6 @@ class ScheduleController extends Controller
             }
         }
 
-        // Data untuk dropdown filter
         $gedungList = Room::select('gedung')->distinct()->orderBy('gedung')->pluck('gedung');
         $lantaiList = Room::select('lantai')->distinct()->orderBy('lantai')->pluck('lantai');
 
@@ -76,7 +71,6 @@ class ScheduleController extends Controller
             try {
                 return Carbon::createFromFormat('Y-m-d', $nilai, self::TZ)->startOfDay();
             } catch (\Throwable $e) {
-                // tanggal tidak valid → pakai hari ini
             }
         }
 

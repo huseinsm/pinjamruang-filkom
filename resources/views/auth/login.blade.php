@@ -4,7 +4,6 @@
 @section('brand_text', 'Masuk untuk mengajukan ruangan dan memantau status pengajuanmu.')
 
 @section('content')
-{{-- Desktop / Login & Mobile / Login — Husein (HSM) --}}
 <div class="auth-head">
     <h2 class="t-h1">Masuk</h2>
     <p class="t-body">Gunakan email dan password yang sudah terdaftar.</p>

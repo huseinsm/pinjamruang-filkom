@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-// Profil user & admin — Husein (HSM)
 class ProfileController extends Controller
 {
     public function edit(Request $request): View
@@ -50,7 +49,6 @@ class ProfileController extends Controller
             'password.different' => 'Password baru harus berbeda dari password saat ini.',
         ]);
 
-        // Di-hash otomatis oleh cast 'hashed' pada model User.
         $request->user()->update(['password' => $data['password']]);
 
         return redirect()->route('profile.edit')->with('success', 'Password berhasil diperbarui.');

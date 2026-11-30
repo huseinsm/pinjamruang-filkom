@@ -19,14 +19,11 @@ class Room extends Model
         return $this->hasMany(Booking::class);
     }
 
-    // Nama/kode ruangan: gedung + lantai + nomor, contoh "F 2.4" = gedung F, lantai 2, ruangan nomor 4.
-    // Tidak disimpan di database.
     public function getKodeAttribute(): string
     {
         return "{$this->gedung} {$this->lantai}.{$this->ruangan}";
     }
 
-    // Alias agar $room->nama tetap bisa dipakai di tampilan
     public function getNamaAttribute(): string
     {
         return $this->kode;

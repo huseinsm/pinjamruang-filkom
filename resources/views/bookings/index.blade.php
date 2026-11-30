@@ -4,11 +4,6 @@
 
 @push('styles')
 <style>
-    .pr-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--pr-border); flex-wrap: wrap; }
-    .pr-tabs a { padding: 10px 14px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--pr-muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; gap: 8px; }
-    .pr-tabs a.active { color: var(--pr-primary); border-bottom-color: var(--pr-primary); font-weight: 600; }
-    .pr-tabs .count { background: var(--pr-subtle); border-radius: 999px; padding: 1px 8px; font-size: 11px; line-height: 16px; font-weight: 600; }
-    .pr-tabs a.active .count { background: var(--pr-primary-soft); color: var(--pr-primary); }
     .booking-table thead th { background: var(--pr-subtle); color: var(--pr-muted); font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 10px 16px; border: 0; }
     .booking-table tbody td { padding: 14px 16px; font-size: 13px; }
 </style>
@@ -23,7 +18,6 @@
         <a href="{{ route('bookings.create') }}" class="btn btn-primary">Ajukan Peminjaman</a>
     </div>
 
-    {{-- Tab status --}}
     @php
         $tabs = [
             [null, 'Semua', $counts['all']],
@@ -51,7 +45,6 @@
             </div>
         </div>
     @else
-        {{-- Tabel untuk layar lebar --}}
         <div class="card d-none d-md-block">
             <div class="table-responsive">
                 <table class="table align-middle mb-0 booking-table">
@@ -86,7 +79,6 @@
             </div>
         </div>
 
-        {{-- Kartu untuk layar kecil --}}
         <div class="d-md-none d-grid gap-2">
             @foreach ($bookings as $b)
                 <div class="card">

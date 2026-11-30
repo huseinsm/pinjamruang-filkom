@@ -1,7 +1,3 @@
-/* =========================================================
-   PinjamRuang FILKOM — design tokens & komponen dasar
-   Sumber: Figma "PinjamRuang FILKOM — UI Design v2" (Foundations & Komponen)
-   ========================================================= */
 :root {
   --pr-primary: #12357A;
   --pr-primary-hover: #0C2A66;
@@ -35,7 +31,6 @@ body { background: var(--pr-bg); color: var(--pr-text); font-size: 15px; line-he
 .text-muted-pr { color: var(--pr-muted); }
 .text-faint { color: var(--pr-faint); }
 
-/* ---------- Tipografi ---------- */
 .t-display  { font-size: 56px; line-height: 62px; font-weight: 800; letter-spacing: -0.03em; }
 .t-h1       { font-size: 30px; line-height: 38px; font-weight: 700; letter-spacing: -0.015em; }
 .t-h2       { font-size: 22px; line-height: 30px; font-weight: 700; letter-spacing: -0.01em; }
@@ -47,7 +42,6 @@ body { background: var(--pr-bg); color: var(--pr-text); font-size: 15px; line-he
 .t-overline { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 h1, h2, h3, h4, h5, h6 { margin: 0; }
 
-/* ---------- Tombol (Button: Primary/Accent/Secondary/Ghost/Success/Danger × md/sm) ---------- */
 .btn {
   --bs-btn-padding-y: 11px; --bs-btn-padding-x: 20px;
   --bs-btn-font-size: 15px; --bs-btn-line-height: 24px; --bs-btn-font-weight: 500;
@@ -70,14 +64,12 @@ h1, h2, h3, h4, h5, h6 { margin: 0; }
   --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #D96C17;
   --bs-btn-active-color: #fff; --bs-btn-active-bg: #D96C17;
 }
-/* Secondary = putih dengan garis 1px (inside) → tinggi 48 / 36 seperti di Figma */
 .btn-secondary-pr {
   --bs-btn-color: var(--pr-text); --bs-btn-bg: #fff; --bs-btn-border-width: 1px; --bs-btn-border-color: var(--pr-border-strong);
   --bs-btn-padding-y: 11px;
   --bs-btn-hover-color: var(--pr-text); --bs-btn-hover-bg: var(--pr-subtle); --bs-btn-hover-border-color: var(--pr-border-strong);
   --bs-btn-active-color: var(--pr-text); --bs-btn-active-bg: var(--pr-subtle); --bs-btn-active-border-color: var(--pr-border-strong);
 }
-/* btn-sm tetap 34px meski tombol sekunder punya border 1px */
 .btn-sm.btn-secondary-pr { --bs-btn-padding-y: 6px; }
 .btn-ghost {
   --bs-btn-color: var(--pr-primary); --bs-btn-bg: transparent;
@@ -95,7 +87,6 @@ h1, h2, h3, h4, h5, h6 { margin: 0; }
   --bs-btn-active-color: var(--pr-rejected-fg); --bs-btn-active-bg: #F6D3CF;
 }
 
-/* ---------- Field (label 13/18 semibold, input 46px r10) ---------- */
 .field { display: flex; flex-direction: column; gap: 8px; }
 .field-label { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--pr-text); margin: 0; }
 .form-control, .form-select {
@@ -112,7 +103,6 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
 .field-error { font-size: 13px; line-height: 20px; color: var(--pr-rejected-fg); }
 .field-hint  { font-size: 13px; line-height: 20px; color: var(--pr-faint); }
 
-/* Checkbox 18px r5 */
 .pr-check { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; line-height: 20px; color: var(--pr-text); cursor: pointer; margin: 0; }
 .pr-check input {
   appearance: none; width: 18px; height: 18px; margin: 0; flex: none; cursor: pointer;
@@ -124,7 +114,6 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
 }
 .pr-check input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(18, 53, 122, .2); }
 
-/* ---------- Card, chip, avatar ---------- */
 .card { border-color: var(--pr-border); border-radius: 16px; }
 .pr-card { background: var(--pr-surface); border: 1px solid var(--pr-border); border-radius: 16px; }
 .chip { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 13px; line-height: 20px; font-weight: 500; background: var(--pr-primary-soft); color: var(--pr-primary); }
@@ -136,19 +125,16 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
 }
 .avatar-lg { width: 72px; height: 72px; font-size: 22px; line-height: 30px; font-weight: 700; letter-spacing: -0.01em; }
 
-/* Alert / flash */
 .pr-alert { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 10px; font-size: 13px; line-height: 20px; font-weight: 500; }
 .pr-alert-success { background: var(--pr-approved-bg); color: var(--pr-approved-fg); }
 .pr-alert-error   { background: var(--pr-rejected-bg); color: var(--pr-rejected-fg); }
 
-/* Badge status */
 .badge-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 500; }
 .badge-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .badge-pending  { background: var(--pr-pending-bg);  color: var(--pr-pending-fg); }
 .badge-approved { background: var(--pr-approved-bg); color: var(--pr-approved-fg); }
 .badge-rejected { background: var(--pr-rejected-bg); color: var(--pr-rejected-fg); }
 
-/* ---------- Logo ---------- */
 .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
 .logo-mark { width: 34px; height: 34px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; background: var(--pr-primary); color: #fff; flex: none; }
 .logo-text { display: flex; flex-direction: column; }
@@ -157,14 +143,12 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
 .logo-light .logo-mark { background: #fff; color: var(--pr-primary); }
 .logo-light .logo-name { color: #fff; }
 
-/* ---------- Kontainer halaman (1440 → konten 1280, padding 80) ---------- */
 .pr-container { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: 80px; }
 @media (max-width: 1199.98px) { .pr-container { padding-inline: 40px; } }
 @media (max-width: 991.98px)  { .pr-container { padding-inline: 20px; } }
 
-/* ---------- Navbar (Public & User): tinggi 72, garis bawah 1px ---------- */
 .pr-navbar { background: #fff; border-bottom: 1px solid var(--pr-border); position: sticky; top: 0; z-index: 1020; }
-.pr-navbar-inner { height: 71px; /* + border 1px = 72 */ display: flex; align-items: center; justify-content: space-between; }
+.pr-navbar-inner { height: 71px;display: flex; align-items: center; justify-content: space-between; }
 .pr-navbar-left { display: flex; align-items: center; gap: 40px; }
 .pr-nav { display: flex; align-items: center; gap: 4px; }
 .pr-nav-link { padding: 8px 12px; border-radius: 8px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--pr-muted); text-decoration: none; }
@@ -185,7 +169,6 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
 .pr-dropdown .dropdown-item:hover { background: var(--pr-subtle); }
 .pr-dropdown .dropdown-item.text-danger-pr { color: var(--pr-rejected-fg); }
 
-/* Topbar mobile: tinggi 60, padding 16 */
 @media (max-width: 991.98px) {
   .pr-navbar-inner { height: 59px; }
   .pr-navbar .pr-container { padding-inline: 16px; }
@@ -195,11 +178,9 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
 .pr-mobile-menu .pr-nav { flex-direction: column; align-items: stretch; padding: 12px 16px 16px; }
 .pr-mobile-menu .pr-nav-link { font-size: 15px; line-height: 24px; padding: 10px 12px; }
 
-/* Konten halaman user: padding 40 / 80 */
 .pr-main { padding-top: 40px; padding-bottom: 80px; }
 @media (max-width: 991.98px) { .pr-main { padding-top: 24px; padding-bottom: 40px; } }
 
-/* ---------- Sidebar admin: lebar 264 ---------- */
 .admin-shell { display: flex; min-height: 100vh; }
 .sidebar {
   width: 252px; flex: none; height: 100vh; position: sticky; top: 0; transition: width .2s ease;
@@ -225,7 +206,6 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
 .sidebar-logout:hover { color: var(--pr-rejected-fg); }
 .admin-content { flex: 1; min-width: 0; padding: 32px 40px 72px; }
 
-/* Sidebar diciutkan (tombol di bawah logo, status disimpan di localStorage) */
 .sidebar-toggle { border: 1px solid var(--pr-border); background: #fff; color: var(--pr-muted); border-radius: 8px; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .sidebar-toggle:hover { color: var(--pr-text); background: var(--pr-subtle); }
 .sidebar-brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -249,10 +229,6 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
   .offcanvas .sidebar { position: static; width: 100%; height: 100%; border-right: 0; }
 }
 
-/* =========================================================
-   Halaman Auth (Login & Register) — HSM
-   Desktop: panel brand 600px + area form, form 400px di tengah (H & V)
-   ========================================================= */
 .auth-shell { min-height: 100vh; display: flex; background: #fff; }
 .auth-brand {
   width: 600px; flex: none; background: var(--pr-ink); color: #fff;
@@ -275,7 +251,6 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
   .auth-brand { width: 44%; padding: 48px 40px 40px; }
   .auth-brand-title { font-size: 38px; line-height: 46px; }
 }
-/* Mobile: panel brand jadi header di atas, form di bawahnya */
 @media (max-width: 991.98px) {
   .auth-shell { flex-direction: column; }
   .auth-brand { width: 100%; min-height: 0; height: auto; position: static; padding: 28px 20px 32px; gap: 28px; justify-content: flex-start; }
@@ -289,9 +264,6 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
   .auth-head p { font-size: 13px; line-height: 20px; }
 }
 
-/* =========================================================
-   Landing — HSM
-   ========================================================= */
 .hero { display: flex; align-items: center; gap: 64px; padding-top: 80px; padding-bottom: 96px; }
 .hero-copy { width: 600px; flex: none; display: flex; flex-direction: column; gap: 28px; }
 .hero-copy > p { margin: 0; color: var(--pr-muted); }
@@ -348,9 +320,6 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
   .site-footer-inner > :first-child { color: var(--pr-text); font-weight: 500; }
 }
 
-/* =========================================================
-   Profil (user & admin) — HSM
-   ========================================================= */
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; }
 .page-head p { margin: 6px 0 0; color: var(--pr-muted); }
 .profile-grid { display: flex; align-items: stretch; gap: 24px; }
@@ -372,3 +341,15 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
   .field-row { grid-template-columns: 1fr; gap: 16px; }
   .profile-card .btn { align-self: stretch; }
 }
+
+.pr-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--pr-border); flex-wrap: wrap; }
+.pr-tabs a { padding: 10px 14px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--pr-muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; gap: 8px; }
+.pr-tabs a.active { color: var(--pr-primary); border-bottom-color: var(--pr-primary); font-weight: 600; }
+.pr-tabs .count { background: var(--pr-subtle); border-radius: 999px; padding: 1px 8px; font-size: 11px; line-height: 16px; font-weight: 600; }
+.pr-tabs a.active .count { background: var(--pr-primary-soft); color: var(--pr-primary); }
+.pr-table thead th { background: var(--pr-subtle); color: var(--pr-muted); font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 10px 16px; border: 0; }
+.pr-table tbody td { padding: 14px 16px; border-color: var(--pr-border); vertical-align: middle; font-size: 13px; line-height: 20px; }
+.pr-table tbody tr:last-child td { border-bottom: 0; }
+.pill-manual { display: inline-flex; align-items: center; font-size: 11px; line-height: 16px; font-weight: 600; background: #EFEEEA; color: var(--pr-muted); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+.link-surat { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--pr-primary); text-decoration: none; }
+.link-surat:hover { text-decoration: underline; }

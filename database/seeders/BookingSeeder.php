@@ -13,7 +13,6 @@ class BookingSeeder extends Seeder
     {
         $roomIds = Room::pluck('id');
 
-        // Tanggal relatif terhadap hari ini agar data contoh selalu di masa depan (16 = hari ini).
         $hari = fn (int $tgl) => now()->addDays($tgl - 16)->toDateString();
 
         if ($roomIds->isEmpty()) {
@@ -60,7 +59,6 @@ class BookingSeeder extends Seeder
             ]);
         }
 
-        // Contoh peminjaman manual (dicatat admin, langsung approved, slot tidak bentrok)
         $admin = User::where('role', 'admin')->first();
         if ($admin) {
             Booking::create([

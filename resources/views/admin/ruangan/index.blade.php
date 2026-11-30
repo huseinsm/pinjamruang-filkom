@@ -58,7 +58,6 @@
     <button type="button" class="btn btn-primary btn-sm" id="btnTambah"><i class="bi bi-plus-lg"></i> Tambah Ruangan</button>
 </div>
 
-{{-- Cari & filter --}}
 <form method="GET" action="{{ route('admin.ruangan.index') }}" class="room-filters" role="search">
     <div class="room-search">
         <i class="bi bi-search" aria-hidden="true"></i>
@@ -79,7 +78,6 @@
     </select>
 </form>
 
-{{-- Tabel --}}
 <div class="pr-card room-table-wrap">
     <table class="room-table">
         <thead>
@@ -146,7 +144,6 @@
         @endif
     </div>
 </div>
-{{-- Modal tambah / ubah --}}
 <div class="modal fade" id="modalRuangan" tabindex="-1" aria-labelledby="judulRuangan" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form method="POST" id="formRuangan" action="{{ route('admin.ruangan.store') }}" class="modal-content"
@@ -212,7 +209,6 @@
     </div>
 </div>
 
-{{-- Modal konfirmasi hapus --}}
 <div class="modal fade" id="modalHapus" tabindex="-1" aria-labelledby="judulHapus" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form method="POST" id="formHapus" action="#" class="modal-content"
@@ -251,7 +247,6 @@
     const chips = document.querySelectorAll('.chip-pick');
     const previewNama = document.getElementById('previewNama');
 
-    // Pratinjau nama ruangan: "F 2.4" = gedung F, lantai 2, ruangan nomor 4
     function syncNama() {
         const g = f.gedung.value.trim(), l = f.lantai.value.trim(), r = f.ruangan.value.trim();
         previewNama.textContent = g && l && r ? g + ' ' + l + '.' + r : '—';
@@ -310,7 +305,6 @@
     }));
 
     if (form.dataset.hasErrors === '1') {
-        // Validasi gagal: buka lagi modal dengan isian & pesan error dari server
         setMode(form.dataset.oldId || null);
         syncChips();
         modalRuangan.show();

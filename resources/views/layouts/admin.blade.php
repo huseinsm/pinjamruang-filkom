@@ -2,11 +2,9 @@
 <html lang="id">
 <head>
     @include('partials.head')
-    {{-- Terapkan status sidebar sebelum halaman tampil agar tidak berkedip --}}
     <script>try { if (localStorage.getItem('sidebar-ciut') === '1') document.documentElement.classList.add('sidebar-collapsed'); } catch (e) {}</script>
 </head>
 <body>
-    {{-- Layout admin — Sidebar/Admin (desktop) & Topbar/Mobile (Admin) + offcanvas --}}
     <header class="pr-navbar admin-topbar">
         <div class="pr-container pr-navbar-inner">
             @include('partials.logo', ['href' => url('/admin')])

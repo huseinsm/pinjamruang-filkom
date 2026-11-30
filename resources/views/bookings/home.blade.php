@@ -12,7 +12,6 @@
     </div>
 
     <div class="row g-3">
-        {{-- Jadwal berikutnya (di mobile tampil lebih dulu) --}}
         <div class="col-lg-4 order-lg-2">
             <div class="card">
                 <div class="card-body">
@@ -41,7 +40,6 @@
             </div>
         </div>
 
-        {{-- Pengajuan terbaru --}}
         <div class="col-lg-8 order-lg-1">
             <div class="card h-100">
                 <div class="card-body">
@@ -57,7 +55,6 @@
                             <a href="{{ route('bookings.create') }}" class="btn btn-outline-primary btn-sm">Ajukan sekarang</a>
                         </div>
                     @else
-                            {{-- Tabel untuk layar lebar --}}
                             <div class="table-responsive d-none d-md-block">
                                 <table class="table align-middle mb-0">
                                     <thead>
@@ -87,7 +84,6 @@
                                 </table>
                             </div>
 
-                            {{-- Daftar untuk layar kecil --}}
                             <div class="d-md-none">
                                 @foreach ($latest as $row)
                                     <div class="d-flex justify-content-between align-items-start gap-2 py-2 {{ $loop->last ? '' : 'border-bottom' }}">

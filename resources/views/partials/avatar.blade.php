@@ -1,4 +1,3 @@
-{{-- Avatar inisial (maks. 2 huruf dari nama). $user wajib, $class opsional (mis. 'avatar-lg') --}}
 @php
     $initials = collect(preg_split('/\s+/', trim($user->name ?? '')))
         ->filter()->take(2)

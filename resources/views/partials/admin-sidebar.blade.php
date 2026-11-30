@@ -1,4 +1,3 @@
-{{-- Sidebar/Admin (dipakai di desktop & offcanvas mobile) --}}
 @php
     $pendingCount = \App\Models\Booking::where('status', 'pending')->count();
     $adminNav = [

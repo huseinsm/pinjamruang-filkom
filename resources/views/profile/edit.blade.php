@@ -2,7 +2,6 @@
 @section('title', 'Profil — PinjamRuang FILKOM')
 
 @section('content')
-{{-- Desktop & Mobile / User — Profil dan Admin — Profil — Husein (HSM) --}}
 <div class="page-head">
     <div>
         <h1 class="t-h1">Profil</h1>
@@ -12,7 +11,6 @@
 
 <div class="profile-grid">
     <div class="profile-forms">
-        {{-- Informasi akun --}}
         <form method="POST" action="{{ route('profile.update') }}" class="pr-card profile-card" novalidate>
             @csrf
             @method('PUT')
@@ -37,7 +35,6 @@
             <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
         </form>
 
-        {{-- Ubah password --}}
         <form method="POST" action="{{ route('profile.password') }}" class="pr-card profile-card" novalidate>
             @csrf
             @method('PUT')
@@ -70,7 +67,6 @@
             <button type="submit" class="btn btn-secondary-pr">Perbarui Password</button>
         </form>
 
-        {{-- Mobile: tombol keluar di bawah halaman profil --}}
         <form method="POST" action="{{ route('logout') }}" class="d-lg-none">
             @csrf
             <button type="submit" class="btn btn-danger-pr w-100">Keluar</button>

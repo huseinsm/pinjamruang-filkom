@@ -4,7 +4,6 @@
     @include('partials.head')
 </head>
 <body>
-    {{-- Layout halaman publik (landing) — Navbar/Public & Topbar/Mobile (Public) --}}
     <header class="pr-navbar">
         <div class="pr-container pr-navbar-inner">
             <div class="pr-navbar-left">
