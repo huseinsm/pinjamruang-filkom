@@ -352,14 +352,6 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; }
 .page-head p { margin: 6px 0 0; color: var(--pr-muted); }
 .profile-grid { display: flex; align-items: stretch; gap: 24px; }
-.profile-side { width: 320px; flex: none; padding: 32px 28px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; gap: 16px; padding-top: 40px; }
-.profile-side .profile-id { align-items: center; }
-.profile-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: 100%; }
-.profile-id .t-small { color: var(--pr-muted); word-break: break-all; }
-.profile-sep { align-self: stretch; height: 1px; background: var(--pr-border); }
-.profile-row { align-self: stretch; display: flex; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 20px; }
-.profile-row dt { font-weight: 400; color: var(--pr-muted); }
-.profile-row dd { margin: 0; font-weight: 600; line-height: 18px; padding-top: 1px; text-align: right; }
 .profile-forms { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .profile-card { padding: 28px; display: flex; flex-direction: column; gap: 20px; }
 .profile-card-head { display: flex; flex-direction: column; gap: 2px; }
@@ -372,10 +364,6 @@ textarea.form-control { height: auto; min-height: 104px; padding: 12px 14px; }
   .page-head .t-h1 { font-size: 26px; line-height: 32px; }
   .page-head p { margin-top: 4px; font-size: 13px; line-height: 20px; }
   .profile-grid { flex-direction: column; align-items: stretch; gap: 20px; }
-  .profile-side { width: 100%; padding: 20px; align-items: center; gap: 12px; text-align: center; }
-  .profile-side .avatar-lg { width: 64px; height: 64px; }
-  .profile-id { align-items: center; }
-  .profile-side .chip, .profile-side .profile-sep, .profile-side .profile-row { display: none; }
   .profile-forms { gap: 20px; }
   .profile-card { padding: 20px; gap: 16px; }
   .profile-card-head p { display: none; }
