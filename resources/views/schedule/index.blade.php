@@ -8,7 +8,7 @@
     @media (max-width: 991.98px) { .sched-filter-row { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 575.98px) { .sched-filter-row { grid-template-columns: 1fr; } }
 
-    .sched-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; font-size: 13px; line-height: 20px; color: var(--pr-muted); }
+    .sched-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; padding-inline: 20px; font-size: 13px; line-height: 20px; color: var(--pr-muted); }
     .sched-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; }
     .sched-legend span { display: inline-flex; align-items: center; gap: 8px; }
     .sched-legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
