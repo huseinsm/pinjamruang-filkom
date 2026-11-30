@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\Room;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 // Beranda user, Ajukan, Pengajuan Saya — Reno (RS)
@@ -14,8 +15,12 @@ class BookingController extends Controller
     private const STATUSES = ['pending', 'approved', 'rejected'];
 
     // Beranda User: pengajuan terbaru + jadwal berikutnya yang sudah disetujui
-    public function home(): View
+    public function home(): View|RedirectResponse
     {
+        if ($redirect = $this->tolakAdmin()) {
+            return $redirect;
+        }
+
         $user = auth()->user();
         $now = now('Asia/Jakarta');
 
@@ -50,8 +55,12 @@ class BookingController extends Controller
     }
 
     // Formulir Ajukan Peminjaman
-    public function create(): View
+    public function create(Request $request): View|RedirectResponse
     {
+        if ($redirect = $this->tolakAdmin()) {
+            return $redirect;
+        }
+
         $today = now('Asia/Jakarta')->toDateString();
 
         // 'nama' bukan kolom database (accessor di model Room, contoh "F 3.1"),
@@ -63,6 +72,7 @@ class BookingController extends Controller
                 'nama' => $r->nama,
                 'gedung' => $r->gedung,
                 'lantai' => (int) $r->lantai,
+                'ruangan' => (int) $r->ruangan,
                 'kapasitas' => (int) $r->kapasitas,
             ]);
 
@@ -75,17 +85,32 @@ class BookingController extends Controller
                 $taken[$b->room_id][$b->tanggal->toDateString()][] = (int) $b->sesi;
             });
 
+        // Isian awal dari tautan sel "Tersedia" di Jadwal Ruangan:
+        // /pengajuan/buat?room_id=..&tanggal=..&sesi=..
+        $tanggalQuery = (string) $request->query('tanggal');
+        $prefill = [
+            'room_id' => $request->query('room_id'),
+            'tanggal' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggalQuery) && $tanggalQuery >= $today ? $tanggalQuery : $today,
+            'sesi' => $request->query('sesi'),
+        ];
+
         return view('bookings.create', [
             'rooms' => $rooms,
             'taken' => $taken,
             'sesi' => config('sesi'),
             'today' => $today,
+            'prefill' => $prefill,
+            'jamSekarang' => now('Asia/Jakarta')->format('H.i'),
         ]);
     }
 
     // Simpan pengajuan dengan status awal pending
     public function store(Request $request): RedirectResponse
     {
+        if ($redirect = $this->tolakAdmin()) {
+            return $redirect;
+        }
+
         $today = now('Asia/Jakarta')->toDateString();
 
         $data = $request->validate([
@@ -104,6 +129,29 @@ class BookingController extends Controller
             'keperluan.required' => 'Keperluan kegiatan wajib diisi.',
             'keperluan.max' => 'Keperluan maksimal 255 karakter.',
         ]);
+
+        // Sesi hari ini yang jamnya sudah lewat tidak bisa diajukan (di Jadwal tampil "Lewat")
+        $selesai = config('sesi')[$data['sesi']]['selesai'];
+        $akhirSesi = Carbon::parse($data['tanggal'].' '.str_replace('.', ':', $selesai), 'Asia/Jakarta');
+        if ($akhirSesi->lt(now('Asia/Jakarta'))) {
+            return back()
+                ->withInput()
+                ->withErrors(['sesi' => 'Sesi ini sudah lewat. Pilih sesi atau tanggal lain.']);
+        }
+
+        // User yang sama tidak perlu mengajukan slot yang sama dua kali selama masih menunggu
+        $duplikat = Booking::where('user_id', auth()->id())
+            ->where('room_id', $data['room_id'])
+            ->whereDate('tanggal', $data['tanggal'])
+            ->where('sesi', $data['sesi'])
+            ->where('status', 'pending')
+            ->exists();
+
+        if ($duplikat) {
+            return back()
+                ->withInput()
+                ->withErrors(['sesi' => 'Kamu sudah mengajukan ruangan dan sesi ini, tunggu verifikasi admin.']);
+        }
 
         // Sesi yang sudah disetujui untuk kegiatan lain tidak boleh diajukan lagi
         $taken = Booking::where('room_id', $data['room_id'])
@@ -132,8 +180,12 @@ class BookingController extends Controller
     }
 
     // Pengajuan Saya: riwayat milik user yang sedang login
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
+        if ($redirect = $this->tolakAdmin()) {
+            return $redirect;
+        }
+
         $status = $request->query('status');
         if (! in_array($status, self::STATUSES, true)) {
             $status = null;
@@ -163,5 +215,14 @@ class BookingController extends Controller
                 'rejected' => (int) ($counts['rejected'] ?? 0),
             ],
         ]);
+    }
+
+    // Halaman pengajuan khusus pengguna. Admin diarahkan ke panelnya
+    // (peminjaman oleh admin dicatat lewat "Catat Peminjaman Manual").
+    private function tolakAdmin(): ?RedirectResponse
+    {
+        $user = auth()->user();
+
+        return $user->isAdmin() ? redirect(AuthController::homeFor($user)) : null;
     }
 }

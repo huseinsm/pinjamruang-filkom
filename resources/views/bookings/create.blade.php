@@ -2,159 +2,222 @@
 
 @section('title', 'Ajukan Peminjaman — PinjamRuang FILKOM')
 
+@push('styles')
+<style>
+    .ajukan-crumb { font-size: 13px; color: var(--pr-muted); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .ajukan-crumb a { color: var(--pr-muted); text-decoration: none; }
+    .ajukan-crumb a:hover { color: var(--pr-primary); }
+    .ajukan-crumb .now { color: var(--pr-text); font-weight: 500; }
+    .ajukan-section { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
+    .ajukan-step { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--pr-primary-soft); color: var(--pr-primary); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .ajukan-divider { border: 0; border-top: 1px solid var(--pr-border); margin: 28px 0; opacity: 1; }
+    .sesi-chip { position: relative; display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 12px 36px 12px 14px; border: 1px solid var(--pr-border-strong); border-radius: 12px; background: var(--pr-surface); cursor: pointer; }
+    .sesi-chip::after { content: ""; position: absolute; top: 12px; right: 12px; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--pr-border-strong); background: #fff; }
+    .sesi-chip .jam { font-size: 13px; color: var(--pr-muted); }
+    .sesi-chip .ket { font-size: 13px; font-weight: 500; color: var(--pr-approved-fg); }
+    .btn-check:checked + .sesi-chip { border-color: var(--pr-primary); box-shadow: 0 0 0 1px var(--pr-primary); background: var(--pr-primary-soft); }
+    .btn-check:checked + .sesi-chip::after { border-color: var(--pr-primary); background: radial-gradient(var(--pr-primary) 0 4px, #fff 4.5px); }
+    .btn-check:checked + .sesi-chip .ket { color: var(--pr-primary); }
+    .btn-check:focus-visible + .sesi-chip { outline: 2px solid var(--pr-primary); outline-offset: 2px; }
+    .btn-check:disabled + .sesi-chip { background: var(--pr-subtle); border-color: var(--pr-border); cursor: not-allowed; opacity: 1; }
+    .btn-check:disabled + .sesi-chip .ket, .btn-check:disabled + .sesi-chip .jam, .btn-check:disabled + .sesi-chip .t-label { color: var(--pr-faint); }
+</style>
+@endpush
+
 @section('content')
-    <style>
-        .sesi-chip { display: block; height: 100%; padding: 10px 12px; border: 1px solid var(--pr-border); border-radius: 12px; background: #fff; cursor: pointer; }
-        .sesi-chip .jam { font-size: 12px; color: var(--pr-muted); }
-        .sesi-chip .ket { font-size: 12px; font-weight: 600; color: #17703F; }
-        .btn-check:checked + .sesi-chip { border-color: var(--pr-primary); background: var(--pr-primary); color: #fff; }
-        .btn-check:checked + .sesi-chip .jam,
-        .btn-check:checked + .sesi-chip .ket { color: #fff; }
-        .btn-check:disabled + .sesi-chip { background: #EFEDE7; cursor: not-allowed; color: var(--pr-muted); }
-        .btn-check:disabled + .sesi-chip .ket { color: var(--pr-muted); }
-    </style>
+    @php
+        $awalRoom = old('room_id', $prefill['room_id']);
+        $awalSesi = (string) old('sesi', $prefill['sesi']);
+    @endphp
 
-    <nav class="small mb-2">
-        <a href="{{ url('/jadwal') }}" class="text-decoration-none text-muted-pr"><i class="bi bi-chevron-left"></i> Jadwal Ruangan</a>
+    <nav class="ajukan-crumb" aria-label="Breadcrumb">
+        <a href="{{ route('schedule.index') }}">Jadwal Ruangan</a>
+        <i class="bi bi-chevron-right" style="font-size: 11px;"></i>
+        <span class="now">Ajukan Peminjaman</span>
     </nav>
-    <h1 class="h3 fw-bold mb-1">Ajukan Peminjaman</h1>
-    <p class="text-muted-pr mb-4">Pengajuan akan diteruskan ke admin untuk diperiksa.</p>
+    <div class="page-head">
+        <div>
+            <h1 class="t-h1">Ajukan Peminjaman</h1>
+            <p>Pilih ruangan dan sesi, lalu tulis keperluanmu. Pengajuan akan ditinjau admin.</p>
+        </div>
+    </div>
 
-    <form method="POST" action="{{ route('bookings.store') }}" id="formAjukan" novalidate>
+    <form method="POST" action="{{ route('bookings.store') }}" id="formAjukan" class="pr-card p-4 p-md-5" novalidate>
         @csrf
-        <div class="card">
-            <div class="card-body p-4">
+        <input type="hidden" name="room_id" id="room_id" value="{{ $awalRoom }}">
 
-                {{-- Ruangan --}}
-                <h2 class="h6 fw-bold mb-1">Ruangan</h2>
-                <p class="small text-muted-pr">Pilih gedung, lantai, lalu ruangan yang ingin dipinjam.</p>
-                <div class="row g-3 mb-4">
-                    <div class="col-sm-6">
-                        <label for="gedung" class="form-label small fw-semibold">Gedung</label>
-                        <select id="gedung" class="form-select"></select>
-                    </div>
-                    <div class="col-sm-6">
-                        <label for="lantai" class="form-label small fw-semibold">Lantai</label>
-                        <select id="lantai" class="form-select"></select>
-                    </div>
-                    <div class="col-12">
-                        <label for="room_id" class="form-label small fw-semibold">Ruangan</label>
-                        <select id="room_id" name="room_id" class="form-select @error('room_id') is-invalid @enderror"></select>
-                        @error('room_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    </div>
-                </div>
-
-                {{-- Waktu --}}
-                <h2 class="h6 fw-bold mb-1">Waktu</h2>
-                <p class="small text-muted-pr">Sesi yang sudah disetujui untuk kegiatan lain tidak dapat dipilih.</p>
-                <div class="mb-3">
-                    <label for="tanggal" class="form-label small fw-semibold">Tanggal</label>
-                    <input type="date" id="tanggal" name="tanggal" min="{{ $today }}"
-                           value="{{ old('tanggal', $today) }}"
-                           class="form-control @error('tanggal') is-invalid @enderror">
-                    @error('tanggal') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                </div>
-
-                <label class="form-label small fw-semibold">Sesi</label>
-                <div class="row g-2 mb-1" id="sesiList">
-                    @foreach ($sesi as $no => $s)
-                        <div class="col-6 col-md-3">
-                            <input type="radio" class="btn-check" name="sesi" id="sesi{{ $no }}" value="{{ $no }}"
-                                   data-sesi="{{ $no }}" {{ (string) old('sesi') === (string) $no ? 'checked' : '' }}>
-                            <label class="sesi-chip" for="sesi{{ $no }}">
-                                <div class="fw-semibold small">Sesi {{ $no }}</div>
-                                <div class="jam">{{ $s['mulai'] }} – {{ $s['selesai'] }}</div>
-                                <div class="ket">Tersedia</div>
-                            </label>
-                        </div>
-                    @endforeach
-                </div>
-                @error('sesi') <div class="text-danger small mb-2">{{ $message }}</div> @enderror
-
-                {{-- Kegiatan --}}
-                <h2 class="h6 fw-bold mt-4 mb-1">Kegiatan</h2>
-                <p class="small text-muted-pr">Jelaskan singkat kegiatan yang akan dilaksanakan.</p>
-                <div class="mb-3">
-                    <label for="keperluan" class="form-label small fw-semibold">Keperluan</label>
-                    <textarea id="keperluan" name="keperluan" rows="3" maxlength="255"
-                              class="form-control @error('keperluan') is-invalid @enderror"
-                              placeholder="Contoh: Rapat koordinasi panitia Dies Natalis HMIF">{{ old('keperluan') }}</textarea>
-                    @error('keperluan') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                </div>
-
-                <div class="alert alert-primary small d-flex gap-2 mb-4" role="alert" style="background: var(--pr-primary-soft); border-color: transparent; color: var(--pr-primary);">
-                    <i class="bi bi-info-circle"></i>
-                    <div>Status menjadi Menunggu sampai admin menyetujui atau menolak pengajuan.</div>
-                </div>
-
-                <div class="d-flex flex-column flex-sm-row gap-2">
-                    <button type="submit" class="btn btn-primary px-4">Kirim Pengajuan</button>
-                    <a href="{{ route('home') }}" class="btn btn-link text-decoration-none text-muted-pr">Batal</a>
-                </div>
+        {{-- 1. Ruangan --}}
+        <div class="ajukan-section">
+            <span class="ajukan-step">1</span>
+            <div>
+                <h2 class="t-h3 mb-0">Ruangan</h2>
+                <p class="t-small text-muted-pr mb-0">Daftar lantai dan ruangan menyesuaikan gedung yang dipilih.</p>
             </div>
         </div>
+        <div class="field-row mb-3">
+            <div class="field">
+                <label for="gedung" class="field-label">Gedung</label>
+                <select id="gedung" class="form-select"></select>
+            </div>
+            <div class="field">
+                <label for="lantai" class="field-label">Lantai</label>
+                <select id="lantai" class="form-select"></select>
+            </div>
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="nomor" class="field-label">Ruangan</label>
+                <input type="number" id="nomor" min="1" step="1" inputmode="numeric" placeholder="Nomor ruangan, contoh 1"
+                       class="form-control @error('room_id') is-invalid @enderror">
+                <div class="field-hint" id="ruangInfo">Pilih gedung dan lantai, lalu isi nomor ruangan.</div>
+                @error('room_id') <div class="field-error">{{ $message }}</div> @enderror
+            </div>
+        </div>
+
+        <hr class="ajukan-divider">
+
+        {{-- 2. Waktu --}}
+        <div class="ajukan-section">
+            <span class="ajukan-step">2</span>
+            <div>
+                <h2 class="t-h3 mb-0">Waktu</h2>
+                <p class="t-small text-muted-pr mb-0">Sesi yang sudah disetujui untuk kegiatan lain tidak bisa dipilih.</p>
+            </div>
+        </div>
+        <div class="field-row mb-3">
+            <div class="field">
+                <label for="tanggal" class="field-label">Tanggal</label>
+                <input type="date" id="tanggal" name="tanggal" min="{{ $today }}"
+                       value="{{ old('tanggal', $prefill['tanggal']) }}"
+                       class="form-control @error('tanggal') is-invalid @enderror">
+                @error('tanggal') <div class="field-error">{{ $message }}</div> @enderror
+            </div>
+        </div>
+
+        <div class="row g-2" id="sesiList">
+            @foreach ($sesi as $no => $s)
+                <div class="col-6 col-lg-3">
+                    <input type="radio" class="btn-check" name="sesi" id="sesi{{ $no }}" value="{{ $no }}"
+                           data-sesi="{{ $no }}" data-selesai="{{ $s['selesai'] }}" {{ $awalSesi === (string) $no ? 'checked' : '' }}>
+                    <label class="sesi-chip" for="sesi{{ $no }}">
+                        <span class="t-label">Sesi {{ $no }}</span>
+                        <span class="jam">{{ $s['mulai'] }} – {{ $s['selesai'] }}</span>
+                        <span class="ket">Tersedia</span>
+                    </label>
+                </div>
+            @endforeach
+        </div>
+        @error('sesi') <div class="field-error mt-2">{{ $message }}</div> @enderror
+
+        <hr class="ajukan-divider">
+
+        {{-- 3. Kegiatan --}}
+        <div class="ajukan-section">
+            <span class="ajukan-step">3</span>
+            <div>
+                <h2 class="t-h3 mb-0">Kegiatan</h2>
+                <p class="t-small text-muted-pr mb-0">Jelaskan singkat kegiatan yang akan dilaksanakan.</p>
+            </div>
+        </div>
+        <div class="field mb-4">
+            <label for="keperluan" class="field-label">Keperluan</label>
+            <textarea id="keperluan" name="keperluan" rows="3" maxlength="255"
+                      class="form-control @error('keperluan') is-invalid @enderror"
+                      placeholder="Contoh: Rapat koordinasi panitia Dies Natalis HMIF bersama 25 anggota">{{ old('keperluan') }}</textarea>
+            @error('keperluan') <div class="field-error">{{ $message }}</div> @enderror
+        </div>
+
+        <div class="pr-alert mb-4" style="background: var(--pr-primary-soft); color: var(--pr-primary);">
+            <i class="bi bi-info-circle"></i>
+            <span>Setelah dikirim, status pengajuan menjadi Menunggu sampai admin menyetujui atau menolaknya.</span>
+        </div>
+
+        <div class="d-flex flex-column flex-sm-row gap-2">
+            <button type="submit" class="btn btn-primary px-4">Kirim Pengajuan</button>
+            <a href="{{ route('home') }}" class="btn btn-ghost">Batal</a>
+        </div>
     </form>
-
-    <script>
-        (function () {
-            const rooms = @json($rooms);
-            const taken = @json($taken); // { room_id: { 'YYYY-MM-DD': [sesi, ...] } }
-            const oldRoom = @json(old('room_id'));
-
-            const gedung = document.getElementById('gedung');
-            const lantai = document.getElementById('lantai');
-            const room = document.getElementById('room_id');
-            const tanggal = document.getElementById('tanggal');
-            const chips = document.querySelectorAll('#sesiList input[name="sesi"]');
-
-            const uniq = (arr) => [...new Set(arr)];
-            const fill = (el, items, placeholder) => {
-                el.innerHTML = '';
-                const first = new Option(placeholder, '');
-                el.add(first);
-                items.forEach(([value, label]) => el.add(new Option(label, value)));
-            };
-
-            function loadGedung(selected) {
-                fill(gedung, uniq(rooms.map(r => r.gedung)).map(g => [g, 'Gedung ' + g]), 'Pilih gedung');
-                if (selected) gedung.value = selected;
-            }
-            function loadLantai(selected) {
-                const list = uniq(rooms.filter(r => r.gedung === gedung.value).map(r => r.lantai)).sort((a, b) => a - b);
-                fill(lantai, list.map(l => [l, 'Lantai ' + l]), 'Pilih lantai');
-                lantai.disabled = !gedung.value;
-                if (selected) lantai.value = selected;
-            }
-            function loadRoom(selected) {
-                const list = rooms.filter(r => r.gedung === gedung.value && String(r.lantai) === String(lantai.value));
-                fill(room, list.map(r => [r.id, r.nama + ' (' + r.kapasitas + ' org)']), 'Pilih ruangan');
-                room.disabled = !lantai.value;
-                if (selected) room.value = selected;
-            }
-
-            // Tandai sesi yang sudah terisi untuk ruangan + tanggal yang dipilih
-            function refreshSesi() {
-                const busy = ((taken[room.value] || {})[tanggal.value]) || [];
-                chips.forEach(chip => {
-                    const isBusy = busy.includes(Number(chip.dataset.sesi));
-                    chip.disabled = isBusy;
-                    if (isBusy && chip.checked) chip.checked = false;
-                    chip.nextElementSibling.querySelector('.ket').textContent = isBusy ? 'Terisi' : (chip.checked ? 'Dipilih' : 'Tersedia');
-                });
-            }
-
-            gedung.addEventListener('change', () => { loadLantai(); loadRoom(); refreshSesi(); });
-            lantai.addEventListener('change', () => { loadRoom(); refreshSesi(); });
-            room.addEventListener('change', refreshSesi);
-            tanggal.addEventListener('change', refreshSesi);
-            chips.forEach(c => c.addEventListener('change', refreshSesi));
-
-            // Isi awal (juga memulihkan pilihan jika validasi gagal)
-            const current = oldRoom ? rooms.find(r => String(r.id) === String(oldRoom)) : null;
-            loadGedung(current ? current.gedung : null);
-            loadLantai(current ? current.lantai : null);
-            loadRoom(current ? current.id : null);
-            refreshSesi();
-        })();
-    </script>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const rooms = @json($rooms);
+        const taken = @json($taken); // { room_id: { 'YYYY-MM-DD': [sesi, ...] } }
+        const today = @json($today);
+        const jamSekarang = @json($jamSekarang); // "HH.mm", Asia/Jakarta
+        const awalRoom = @json($awalRoom);
+
+        const gedung = document.getElementById('gedung');
+        const lantai = document.getElementById('lantai');
+        const nomor = document.getElementById('nomor');
+        const roomId = document.getElementById('room_id');
+        const info = document.getElementById('ruangInfo');
+        const tanggal = document.getElementById('tanggal');
+        const chips = document.querySelectorAll('#sesiList input[name="sesi"]');
+
+        const uniq = (arr) => [...new Set(arr)];
+        const fill = (el, items, placeholder) => {
+            el.innerHTML = '';
+            el.add(new Option(placeholder, ''));
+            items.forEach(([value, label]) => el.add(new Option(label, value)));
+        };
+
+        function loadGedung(selected) {
+            fill(gedung, uniq(rooms.map(r => r.gedung)).map(g => [g, g]), 'Pilih gedung');
+            if (selected) gedung.value = selected;
+        }
+        function loadLantai(selected) {
+            const list = uniq(rooms.filter(r => r.gedung === gedung.value).map(r => r.lantai)).sort((a, b) => a - b);
+            fill(lantai, list.map(l => [l, String(l)]), 'Pilih lantai');
+            lantai.disabled = !gedung.value;
+            if (selected) lantai.value = String(selected);
+        }
+
+        // Nomor ruangan (angka) + gedung + lantai → room_id, sama seperti Kelola Ruangan
+        function resolveRoom() {
+            nomor.disabled = !lantai.value;
+            const r = rooms.find(r => r.gedung === gedung.value && String(r.lantai) === String(lantai.value) && String(r.ruangan) === String(nomor.value));
+            roomId.value = r ? r.id : '';
+            if (r) {
+                info.textContent = `${r.nama} · kapasitas ${r.kapasitas} orang`;
+                info.style.color = '';
+            } else if (gedung.value && lantai.value && nomor.value) {
+                const ada = rooms.filter(x => x.gedung === gedung.value && String(x.lantai) === String(lantai.value)).map(x => x.ruangan);
+                info.textContent = 'Ruangan tidak ditemukan. Nomor yang tersedia: ' + ada.join(', ');
+                info.style.color = 'var(--pr-rejected-fg)';
+            } else {
+                info.textContent = 'Pilih gedung dan lantai, lalu isi nomor ruangan.';
+                info.style.color = '';
+            }
+            refreshSesi();
+        }
+
+        // Tandai sesi yang Terpakai (sudah disetujui) atau Lewat (hari ini, jam sudah lewat)
+        function refreshSesi() {
+            const busy = ((taken[roomId.value] || {})[tanggal.value]) || [];
+            chips.forEach(chip => {
+                const terpakai = busy.includes(Number(chip.dataset.sesi));
+                const lewat = tanggal.value === today && chip.dataset.selesai <= jamSekarang;
+                chip.disabled = terpakai || lewat;
+                if (chip.disabled && chip.checked) chip.checked = false;
+                chip.nextElementSibling.querySelector('.ket').textContent =
+                    terpakai ? 'Terpakai' : lewat ? 'Lewat' : (chip.checked ? 'Dipilih' : 'Tersedia');
+            });
+        }
+
+        gedung.addEventListener('change', () => { loadLantai(); resolveRoom(); });
+        lantai.addEventListener('change', resolveRoom);
+        nomor.addEventListener('input', resolveRoom);
+        tanggal.addEventListener('change', refreshSesi);
+        chips.forEach(c => c.addEventListener('change', refreshSesi));
+
+        // Isi awal: dari old() saat validasi gagal, atau dari tautan Jadwal Ruangan
+        const current = awalRoom ? rooms.find(r => String(r.id) === String(awalRoom)) : null;
+        loadGedung(current ? current.gedung : null);
+        loadLantai(current ? current.lantai : null);
+        if (current) nomor.value = current.ruangan;
+        resolveRoom();
+    })();
+</script>
+@endpush

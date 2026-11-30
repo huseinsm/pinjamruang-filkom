@@ -3,10 +3,10 @@
 @section('title', 'Beranda — PinjamRuang FILKOM')
 
 @section('content')
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div class="page-head mb-4">
         <div>
-            <h1 class="h3 fw-bold mb-1">{{ $greeting }}, {{ \Illuminate\Support\Str::of(auth()->user()->name)->explode(' ')->first() }}</h1>
-            <div class="text-muted-pr small">{{ $today->translatedFormat('l, j F Y') }}</div>
+            <h1 class="t-h1">{{ $greeting }}, {{ \Illuminate\Support\Str::of(auth()->user()->name)->explode(' ')->first() }}</h1>
+            <p>{{ $today->locale('id')->translatedFormat('l, j F Y') }}</p>
         </div>
         <a href="{{ route('bookings.create') }}" class="btn btn-primary">Ajukan Peminjaman</a>
     </div>
@@ -17,7 +17,7 @@
             <div class="card">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <small class="text-uppercase fw-semibold text-muted-pr">Jadwal berikutnya</small>
+                        <span class="t-overline text-faint">Jadwal berikutnya</span>
                         @if ($next)
                             @include('bookings._status', ['status' => 'approved'])
                         @endif
@@ -46,7 +46,7 @@
             <div class="card h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h2 class="h6 fw-bold mb-0">Pengajuan terbaru</h2>
+                        <h2 class="t-h3 mb-0">Pengajuan terbaru</h2>
                         <a href="{{ route('bookings.index') }}" class="small text-decoration-none" style="color: var(--pr-primary);">Lihat semua <i class="bi bi-arrow-right"></i></a>
                     </div>
 
@@ -63,9 +63,9 @@
                                     <thead>
                                         <tr class="small text-muted-pr">
                                             <th class="fw-semibold">Ruangan</th>
-                                            <th class="fw-semibold">Jadwal</th>
+                                            <th class="fw-semibold">Tanggal &amp; Sesi</th>
                                             <th class="fw-semibold">Keperluan</th>
-                                            <th class="fw-semibold">Status</th>
+                                            <th class="fw-semibold text-end">Status</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -80,7 +80,7 @@
                                                     <div class="small text-muted-pr">Sesi {{ $row->sesi }}</div>
                                                 </td>
                                                 <td class="small">{{ \Illuminate\Support\Str::limit($row->keperluan, 40) }}</td>
-                                                <td>@include('bookings._status', ['status' => $row->status])</td>
+                                                <td class="text-end">@include('bookings._status', ['status' => $row->status])</td>
                                             </tr>
                                         @endforeach
                                     </tbody>

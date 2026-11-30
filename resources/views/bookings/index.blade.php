@@ -2,11 +2,23 @@
 
 @section('title', 'Pengajuan Saya — PinjamRuang FILKOM')
 
+@push('styles')
+<style>
+    .pr-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--pr-border); flex-wrap: wrap; }
+    .pr-tabs a { padding: 10px 14px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--pr-muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; gap: 8px; }
+    .pr-tabs a.active { color: var(--pr-primary); border-bottom-color: var(--pr-primary); font-weight: 600; }
+    .pr-tabs .count { background: var(--pr-subtle); border-radius: 999px; padding: 1px 8px; font-size: 11px; line-height: 16px; font-weight: 600; }
+    .pr-tabs a.active .count { background: var(--pr-primary-soft); color: var(--pr-primary); }
+    .booking-table thead th { background: var(--pr-subtle); color: var(--pr-muted); font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 10px 16px; border: 0; }
+    .booking-table tbody td { padding: 14px 16px; font-size: 13px; }
+</style>
+@endpush
+
 @section('content')
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+    <div class="page-head mb-4">
         <div>
-            <h1 class="h3 fw-bold mb-1">Pengajuan Saya</h1>
-            <p class="text-muted-pr mb-0">Riwayat dan status pengajuan peminjaman ruanganmu.</p>
+            <h1 class="t-h1">Pengajuan Saya</h1>
+            <p>Riwayat seluruh pengajuan peminjaman ruangan milikmu.</p>
         </div>
         <a href="{{ route('bookings.create') }}" class="btn btn-primary">Ajukan Peminjaman</a>
     </div>
@@ -20,16 +32,14 @@
             ['rejected', 'Ditolak', $counts['rejected']],
         ];
     @endphp
-    <ul class="nav nav-pills gap-1 mb-3" style="--bs-nav-pills-link-active-bg: var(--pr-primary);">
+    <nav class="pr-tabs mb-3" aria-label="Filter status">
         @foreach ($tabs as [$key, $label, $total])
-            <li class="nav-item">
-                <a class="nav-link py-1 px-3 text-nowrap {{ $status === $key ? 'active' : 'text-muted-pr' }}"
-                   href="{{ $key ? route('bookings.index', ['status' => $key]) : route('bookings.index') }}">
-                    {{ $label }} <span class="small opacity-75">{{ $total }}</span>
-                </a>
-            </li>
+            <a class="{{ $status === $key ? 'active' : '' }}" @if ($status === $key) aria-current="page" @endif
+               href="{{ $key ? route('bookings.index', ['status' => $key]) : route('bookings.index') }}">
+                {{ $label }} <span class="count">{{ $total }}</span>
+            </a>
         @endforeach
-    </ul>
+    </nav>
 
     @if ($bookings->isEmpty())
         <div class="card">
@@ -44,7 +54,7 @@
         {{-- Tabel untuk layar lebar --}}
         <div class="card d-none d-md-block">
             <div class="table-responsive">
-                <table class="table align-middle mb-0">
+                <table class="table align-middle mb-0 booking-table">
                     <thead>
                         <tr class="small text-muted-pr">
                             <th class="fw-semibold ps-3">Ruangan</th>
@@ -63,10 +73,7 @@
                                     <div class="small text-muted-pr">Gedung {{ $b->room->gedung }} · Lt {{ $b->room->lantai }}</div>
                                 </td>
                                 <td>{{ $b->tanggal->translatedFormat('D, j M Y') }}</td>
-                                <td>
-                                    <div>Sesi {{ $b->sesi }}</div>
-                                    <div class="small text-muted-pr">{{ $b->jam_sesi }}</div>
-                                </td>
+                                <td class="text-nowrap">Sesi {{ $b->sesi }} · {{ $b->jam_sesi }}</td>
                                 <td class="small">{{ $b->keperluan }}</td>
                                 <td class="small text-muted-pr">{{ $b->created_at->translatedFormat('j M Y') }}</td>
                                 <td class="pe-3">@include('bookings._status', ['status' => $b->status])</td>
