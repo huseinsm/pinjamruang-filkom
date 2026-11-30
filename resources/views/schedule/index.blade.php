@@ -18,8 +18,8 @@
 
     .sched-card { padding: 8px 20px 12px; overflow-x: auto; }
     /* 11 sesi per jam: kolom ringkas, kolom ruangan menempel saat tabel digeser horizontal */
-    .sched-table { min-width: calc(170px + var(--n, 11) * 84px); }
-    .sched-row { display: grid; grid-template-columns: 170px repeat(var(--n, 11), minmax(76px, 1fr)); gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--pr-border); }
+    .sched-table { min-width: calc(160px + var(--n, 11) * 78px); }
+    .sched-row { display: grid; grid-template-columns: 160px repeat(var(--n, 11), minmax(70px, 1fr)); gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--pr-border); }
     .sched-row > :first-child { position: sticky; left: 0; z-index: 1; background: var(--pr-surface); align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding-right: 8px; }
     .sched-row:last-child { border-bottom: 0; }
     .sched-head { padding: 12px 0; }
