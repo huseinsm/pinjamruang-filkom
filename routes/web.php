@@ -48,7 +48,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('ruangan', RoomController::class)->except('show')->parameters(['ruangan' => 'room']);
 
     // --- Dashboard & Verifikasi — Fata (FI) ---
-    // Route::get('/', [VerificationController::class, 'dashboard'])->name('dashboard');
-    // Route::get('/verifikasi', [VerificationController::class, 'index'])->name('verifications.index');
-    // Route::patch('/verifikasi/{booking}', [VerificationController::class, 'update'])->name('verifications.update');
+    Route::get('/', [VerificationController::class, 'dashboard'])->name('dashboard');
+    Route::get('/verifikasi', [VerificationController::class, 'index'])->name('verifications.index');
+    Route::post('/verifikasi/manual', [VerificationController::class, 'storeManual'])->name('verifications.manual');
+    Route::get('/verifikasi/slot-terpakai', [VerificationController::class, 'usedSessions'])->name('verifications.used');
+    Route::patch('/verifikasi/{booking}', [VerificationController::class, 'update'])->name('verifications.update');
 });
