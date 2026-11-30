@@ -3,11 +3,12 @@
 
 @push('styles')
 <style>
-    .room-filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-    .room-search { position: relative; flex: 1 1 280px; max-width: 420px; }
-    .room-search .bi { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--pr-faint); pointer-events: none; }
-    .room-search .form-control { padding-left: 40px; }
-    .room-filters .form-select { width: auto; min-width: 170px; }
+    .room-filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .room-search { position: relative; flex: 1 1 260px; max-width: 360px; }
+    .room-filters .form-control, .room-filters .form-select { height: 36px; font-size: 13px; line-height: 20px; border-radius: 8px; }
+    .room-search .bi { position: absolute; left: 12px; font-size: 13px; top: 50%; transform: translateY(-50%); color: var(--pr-faint); pointer-events: none; }
+    .room-search .form-control { padding-left: 34px; }
+    .room-filters .form-select { width: auto; min-width: 150px; padding-right: 32px; background-position: right 10px center; }
 
     .room-table-wrap { overflow-x: auto; }
     .room-table { width: 100%; min-width: 660px; border-collapse: collapse; }
@@ -54,7 +55,7 @@
         <h1 class="t-h1">Kelola Ruangan</h1>
         <p>{{ $total }} ruangan{{ $gedungTeks ? ' di Gedung ' . $gedungTeks : '' }}.</p>
     </div>
-    <button type="button" class="btn btn-primary" id="btnTambah">Tambah Ruangan</button>
+    <button type="button" class="btn btn-primary btn-sm" id="btnTambah"><i class="bi bi-plus-lg"></i> Tambah Ruangan</button>
 </div>
 
 {{-- Cari & filter --}}
