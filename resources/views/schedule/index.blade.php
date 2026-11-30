@@ -89,7 +89,7 @@
 <div class="sched-meta">
     <div class="sched-legend">
         <span><i class="lg-open"></i>Tersedia</span>
-        <span><i class="lg-used"></i>Terpakai (sudah disetujui)</span>
+        <span><i class="lg-used"></i>Dipakai</span>
         <span><i class="lg-past"></i>Sudah lewat</span>
     </div>
     <div>{{ $tanggalLabel }} &middot; Menampilkan {{ $rooms->count() }} ruangan</div>
@@ -121,7 +121,7 @@
                            href="{{ url('/pengajuan/buat') . '?' . http_build_query(['room_id' => $room->id, 'tanggal' => $tanggal->toDateString(), 'sesi' => $no]) }}"
                            aria-label="Ajukan {{ $room->kode }} sesi {{ $no }}">Tersedia</a>
                     @elseif ($c['status'] === 'terpakai')
-                        <div class="slot slot-used" title="{{ $c['label'] }}">{{ \Illuminate\Support\Str::limit($c['label'], 12) }}</div>
+                        <div class="slot slot-used">Dipakai</div>
                     @else
                         <div class="slot slot-past">Lewat</div>
                     @endif
@@ -135,7 +135,7 @@
 
 <div class="sched-note">
     <i class="bi bi-info-circle" aria-hidden="true"></i>
-    Sel Terpakai hanya untuk pengajuan yang sudah disetujui. Klik sel Tersedia untuk langsung mengajukan.
+    Sel Dipakai hanya untuk pengajuan yang sudah disetujui. Klik sel Tersedia untuk langsung mengajukan.
 </div>
 @endsection
 

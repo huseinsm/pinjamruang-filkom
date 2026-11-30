@@ -41,4 +41,18 @@ class SesiTest extends TestCase
             ->assertSee('Sesi 11')
             ->assertSee('17.00–18.00');
     }
+
+    public function test_slot_terpakai_hanya_bertuliskan_dipakai(): void
+    {
+        $user = new User(['name' => 'Alya Putri', 'email' => 'alya@student.ub.ac.id', 'password' => 'rahasia123']);
+        $user->save();
+        $room = Room::create(['gedung' => 'F', 'lantai' => 3, 'ruangan' => 1, 'kapasitas' => 40]);
+        $besok = now()->addDay()->toDateString();
+        \App\Models\Booking::create(['user_id' => $user->id, 'room_id' => $room->id, 'tanggal' => $besok, 'sesi' => 3, 'keperluan' => 'Rapat rahasia panitia', 'status' => 'approved']);
+
+        $this->actingAs($user)->get('/jadwal?tanggal='.$besok)
+            ->assertOk()
+            ->assertSee('Dipakai')
+            ->assertDontSee('Rapat rahasia panitia');
+    }
 }
