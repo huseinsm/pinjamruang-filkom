@@ -24,7 +24,7 @@
     .sched-row:last-child { border-bottom: 0; }
     .sched-head { padding: 12px 0; }
     .sched-head .sched-sesi { font-size: 13px; line-height: 18px; font-weight: 600; }
-    .sched-head .sched-jam { font-size: 12px; line-height: 18px; color: var(--pr-muted); white-space: nowrap; }
+    .sched-head .sched-jam { font-size: 11px; line-height: 16px; color: var(--pr-muted); white-space: nowrap; }
     .sched-room-code { font-size: 13px; line-height: 18px; font-weight: 600; }
     .sched-room-sub { font-size: 13px; line-height: 20px; color: var(--pr-muted); }
 
