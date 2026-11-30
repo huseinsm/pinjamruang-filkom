@@ -236,17 +236,11 @@
 </div>
 
 <div class="mt-3 d-flex flex-column gap-1">
-    <p class="t-small text-faint d-flex align-items-center gap-2 mb-0">
-        <i class="bi bi-info-circle"></i>
-        @if ($antrean)
-            Jika satu pengajuan diterima, pengajuan lain di slot yang sama otomatis ditolak.
-        @else
-            Status pengajuan yang sudah diverifikasi masih bisa diubah lewat Detail lalu Ubah Status.
-        @endif
-    </p>
-    <p class="t-small text-faint d-flex align-items-center gap-2 mb-0">
-        <i class="bi bi-info-circle"></i> Baris berlabel "Dicatat admin" adalah peminjaman di luar website yang dicatat manual oleh admin.
-    </p>
+    @if ($antrean)
+        <p class="t-small text-faint d-flex align-items-center gap-2 mb-0">
+            <i class="bi bi-info-circle"></i> Jika satu pengajuan diterima, pengajuan lain di slot yang sama otomatis ditolak.
+        </p>
+    @endif
     {{ $bookings->links('pagination::bootstrap-5') }}
 </div>
 
