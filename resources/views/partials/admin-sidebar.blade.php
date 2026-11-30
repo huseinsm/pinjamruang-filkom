@@ -4,6 +4,7 @@
     $adminNav = [
         ['url' => url('/admin'),            'label' => 'Dashboard',            'icon' => 'grid',     'active' => request()->is('admin')],
         ['url' => url('/admin/verifikasi'), 'label' => 'Verifikasi Pengajuan', 'icon' => 'inbox',    'active' => request()->is('admin/verifikasi*'), 'badge' => $pendingCount],
+        ['url' => url('/admin/jadwal'),     'label' => 'Jadwal Ruangan',       'icon' => 'calendar', 'active' => request()->is('admin/jadwal*')],
         ['url' => url('/admin/ruangan'),    'label' => 'Kelola Ruangan',       'icon' => 'building', 'active' => request()->is('admin/ruangan*')],
     ];
 @endphp

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends($panelAdmin ? 'layouts.admin' : 'layouts.app')
 @section('title', 'Jadwal Ruangan')
 
 @push('styles')
@@ -38,6 +38,7 @@
     .slot-open .slot-ket::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
     .slot-sesi { display: none; }
     .slot-open:hover { background: var(--pr-approved-bg); border-color: var(--pr-approved-fg); color: var(--pr-approved-fg); }
+    .slot-pantau, .slot-pantau:hover { background: #fff; border-color: var(--pr-border-strong); cursor: default; }
     .slot-used { background: var(--pr-subtle); border: 1px solid transparent; color: var(--pr-muted); }
     .slot-past { background: var(--pr-bg); border: 1px dashed var(--pr-border); color: var(--pr-faint); }
     .sched-empty { padding: 48px 12px; text-align: center; color: var(--pr-muted); }
@@ -72,13 +73,15 @@
 <div class="page-head">
     <div>
         <h1 class="t-h1">Jadwal Ruangan</h1>
-        <p>Pilih sel yang masih tersedia untuk langsung mengajukan peminjaman.</p>
+        <p>{{ $panelAdmin ? 'Pantau ketersediaan ruangan per sesi pada tanggal yang dipilih.' : 'Pilih sel yang masih tersedia untuk langsung mengajukan peminjaman.' }}</p>
     </div>
-    <a href="{{ url('/pengajuan/buat') }}" class="btn btn-primary">Ajukan Peminjaman</a>
+    @unless ($panelAdmin)
+        <a href="{{ url('/pengajuan/buat') }}" class="btn btn-primary">Ajukan Peminjaman</a>
+    @endunless
 </div>
 
 {{-- Filter --}}
-<form method="GET" action="{{ route('schedule.index') }}" class="pr-card sched-filter">
+<form method="GET" action="{{ route($ruteJadwal) }}" class="pr-card sched-filter">
     <div class="sched-filter-row">
         <div class="field">
             <label class="field-label" for="fTanggal">Tanggal</label>
@@ -109,7 +112,7 @@
                    value="{{ $ruang }}" placeholder="{{ $bisaPilihRuang ? 'Semua ruang' : 'Pilih gedung & lantai dulu' }}"
                    onchange="this.form.submit()" @disabled(! $bisaPilihRuang)>
         </div>
-        <a href="{{ route('schedule.index') }}" class="btn btn-secondary-pr">Reset</a>
+        <a href="{{ route($ruteJadwal) }}" class="btn btn-secondary-pr">Reset</a>
     </div>
 </form>
 
@@ -145,9 +148,13 @@
                 @foreach ($sesi as $no => $s)
                     @php($c = $slots[$room->id][$no])
                     @if ($c['status'] === 'tersedia')
+                        @if ($panelAdmin)
+                            <div class="slot slot-open slot-pantau"><span class="slot-sesi">Sesi {{ $no }}<small>{{ $s['mulai'] }}</small></span><span class="slot-ket">Tersedia</span></div>
+                        @else
                         <a class="slot slot-open"
                            href="{{ url('/pengajuan/buat') . '?' . http_build_query(['room_id' => $room->id, 'tanggal' => $tanggal->toDateString(), 'sesi' => $no]) }}"
                            aria-label="Ajukan {{ $room->kode }} sesi {{ $no }}"><span class="slot-sesi">Sesi {{ $no }}<small>{{ $s['mulai'] }}</small></span><span class="slot-ket">Tersedia</span></a>
+                        @endif
                     @elseif ($c['status'] === 'terpakai')
                         <div class="slot slot-used"><span class="slot-sesi">Sesi {{ $no }}<small>{{ $s['mulai'] }}</small></span><span class="slot-ket">Dipakai</span></div>
                     @else
@@ -163,7 +170,11 @@
 
 <div class="sched-note">
     <i class="bi bi-info-circle" aria-hidden="true"></i>
-    Sel Dipakai hanya untuk pengajuan yang sudah disetujui. Klik sel Tersedia untuk langsung mengajukan.
+    @if ($panelAdmin)
+        Sel Dipakai berasal dari pengajuan yang sudah disetujui, termasuk peminjaman yang dicatat manual.
+    @else
+        Sel Dipakai hanya untuk pengajuan yang sudah disetujui. Klik sel Tersedia untuk langsung mengajukan.
+    @endif
 </div>
 @endsection
 

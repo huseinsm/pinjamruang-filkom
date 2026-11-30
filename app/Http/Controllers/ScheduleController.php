@@ -12,6 +12,12 @@ class ScheduleController extends Controller
 
     public function index(Request $request)
     {
+        // Admin memakai halaman jadwal di panel admin (layout admin, tanpa tombol ajukan)
+        $panelAdmin = $request->routeIs('admin.*');
+        if (! $panelAdmin && $request->user()?->isAdmin()) {
+            return redirect()->route('admin.jadwal', $request->query());
+        }
+
         $sekarang = Carbon::now(self::TZ);
         $tanggal = $this->parseTanggal($request->query('tanggal'), $sekarang);
         $sesi = config('sesi');
@@ -58,7 +64,10 @@ class ScheduleController extends Controller
 
         return view('schedule.index', compact(
             'rooms', 'slots', 'sesi', 'tanggal', 'tanggalLabel', 'gedungList', 'lantaiList', 'ruang', 'bisaPilihRuang'
-        ));
+        ) + [
+            'panelAdmin' => $panelAdmin,
+            'ruteJadwal' => $panelAdmin ? 'admin.jadwal' : 'schedule.index',
+        ]);
     }
 
     private function parseTanggal(?string $nilai, Carbon $default): Carbon

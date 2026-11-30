@@ -46,6 +46,8 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     // --- Kelola Ruangan — Aulia (AL) ---
     Route::resource('ruangan', RoomController::class)->except('show')->parameters(['ruangan' => 'room']);
+    // Jadwal ruangan untuk memantau ketersediaan (tanpa tombol ajukan)
+    Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal');
 
     // --- Dashboard & Verifikasi — Fata (FI) ---
     Route::get('/', [VerificationController::class, 'dashboard'])->name('dashboard');

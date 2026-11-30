@@ -25,4 +25,7 @@
     @case('user')
         <svg width="{{ $size }}" height="{{ $size }}" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.25 15.75v-1.5a3 3 0 0 0-3-3h-4.5a3 3 0 0 0-3 3v1.5"/><circle cx="9" cy="5.25" r="3"/></svg>
         @break
+    @case('calendar')
+        <svg width="{{ $size }}" height="{{ $size }}" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="12" rx="2"/><path d="M2.5 7.5h13M6 2v3M12 2v3"/></svg>
+        @break
 @endswitch
