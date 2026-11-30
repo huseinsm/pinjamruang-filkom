@@ -34,10 +34,12 @@ Route::middleware('auth')->group(function () {
 
 // ============ PENGAJUAN (user) — Reno (RS) ============
 Route::middleware('auth')->group(function () {
-    // Route::get('/beranda', [BookingController::class, 'home'])->name('home');
-    // Route::get('/pengajuan/buat', [BookingController::class, 'create'])->name('bookings.create');
-    // Route::post('/pengajuan', [BookingController::class, 'store'])->name('bookings.store');
-    // Route::get('/pengajuan', [BookingController::class, 'index'])->name('bookings.index');
+    Route::get('/beranda', [BookingController::class, 'home'])->name('home');
+    Route::get('/pengajuan/buat', [BookingController::class, 'create'])->name('bookings.create');
+    Route::post('/pengajuan', [BookingController::class, 'store'])->name('bookings.store');
+    Route::get('/pengajuan', [BookingController::class, 'index'])->name('bookings.index');
+    // Surat permohonan: pemilik pengajuan & admin (dipakai juga di halaman Verifikasi)
+    Route::get('/pengajuan/{booking}/surat', [BookingController::class, 'surat'])->name('bookings.surat');
 });
 
 // ============ ADMIN ============
