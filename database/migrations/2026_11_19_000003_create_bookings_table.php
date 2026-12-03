@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('room_id')->constrained()->cascadeOnDelete();
             $table->date('tanggal');
-            $table->unsignedTinyInteger('sesi');      // 1 sampai 4, lihat config/sesi.php
+            $table->unsignedTinyInteger('sesi');
             $table->string('keperluan', 255);
             $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
             $table->timestamps();

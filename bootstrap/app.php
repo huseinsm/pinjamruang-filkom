@@ -14,7 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => \App\Http\Middleware\IsAdmin::class,
+            'bukan.admin' => \App\Http\Middleware\BukanAdmin::class,
         ]);
+
+        $middleware->redirectUsersTo(fn (Request $request) => \App\Http\Controllers\AuthController::homeFor($request->user()));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
